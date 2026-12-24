@@ -151,8 +151,30 @@ export function SystemWorld({
 
       if (cancelled) return;
 
-      if (savedRoster && savedRoster.length > 0) setCharacters(savedRoster);
-      if (savedActiveId) setActiveCharacterId(savedActiveId);
+      if (savedRoster && savedRoster.length > 0) {
+        const normalizedRoster = savedRoster.map((c) => {
+          if (c.id === 'haruka-sakura' && (c.auraColor as string) === 'green-white') {
+            return { ...c, auraColor: 'green-yellow' as const };
+          }
+          if (c.id === 'quan-thuong-tieu' && (c.auraColor as string) === 'black-gold') {
+            return { ...c, auraColor: 'white-blue' as const };
+          }
+          return c;
+        });
+        const existingIds = new Set(normalizedRoster.map((c) => c.id));
+        const missingDefaults = INITIAL_ROLEPLAY_CHARACTERS.filter(
+          (c) => !existingIds.has(c.id)
+        );
+        if (missingDefaults.length > 0) {
+          setCharacters([...normalizedRoster, ...missingDefaults]);
+          setActiveCharacterId(missingDefaults[0].id);
+        } else {
+          setCharacters(normalizedRoster);
+          if (savedActiveId) setActiveCharacterId(savedActiveId);
+        }
+      } else if (savedActiveId) {
+        setActiveCharacterId(savedActiveId);
+      }
       if (savedUserChars && savedUserChars.length > 0) {
         setUserCharacters(savedUserChars.slice(0, 3));
       }

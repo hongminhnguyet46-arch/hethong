@@ -10,7 +10,7 @@ const PRELOAD_ASSETS = [
   '/assets/aistudio/cua_trai_rieng_ce533270.png',
   '/assets/aistudio/cua_phai_rieng_c36cb35e.png',
   '/assets/aistudio/Gemini_Generated_Image_1e912e1dc414ee69_c4d3aa18.png',
-  '/assets/aistudio/Gemini_Generated_Image_0cbacf0a4b4da1ed_74de4feb.png',
+  '/assets/aistudio/free_background_a30bc308.jfif',
   '/assets/aistudio/02_MAIN_GATE_FRAME.png_24d8ad00.png',
   '/assets/aistudio/Ph_o___i_huy_n__o_d__i_tr_ng_t_m_4c670280.png',
   '/assets/aistudio/Th_nh_tr__huy_n__o_d__i_tr_ng_t_m_713d662e.png',

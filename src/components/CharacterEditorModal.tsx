@@ -168,6 +168,7 @@ export function CharacterEditorModal({
       relationships: relationships.trim() || 'Đang chờ kết giao trong Roleplay.',
       storyRole: storyRole.trim() || 'Nhân vật dẫn dắt chiều không gian riêng.',
       imageUrl: imageUrl || undefined,
+      auraColor: initialCharacter?.auraColor,
       firstMessage: {
         locationContext:
           initialCharacter?.firstMessage?.locationContext || cleanWorldName,

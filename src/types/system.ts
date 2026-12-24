@@ -84,6 +84,18 @@ export interface RoleplayCharacter {
   relationships: string;
   storyRole: string;
   imageUrl?: string;
+  auraColor?:
+    | 'gold'
+    | 'red'
+    | 'orange-red'
+    | 'yellow-orange'
+    | 'blue-white'
+    | 'blue-orange'
+    | 'green-yellow'
+    | 'green-red'
+    | 'white-blue'
+    | 'brown-red'
+    | 'blue';
   firstMessage: FirstMessageData;
 }
 

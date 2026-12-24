@@ -82,6 +82,43 @@ export function RoleplayPortalView({
   }, [characters, activeCharacterId]);
 
   const activeCharacter = characters[activeIndex] || characters[0];
+  const auraTone:
+    | 'gold'
+    | 'red'
+    | 'orange-red'
+    | 'yellow-orange'
+    | 'blue-white'
+    | 'blue-orange'
+    | 'green-yellow'
+    | 'green-red'
+    | 'white-blue'
+    | 'brown-red'
+    | 'blue' =
+    (activeCharacter?.auraColor as string) !== 'green-white' &&
+    (activeCharacter?.auraColor as string) !== 'black-gold' &&
+    activeCharacter?.auraColor
+      ? activeCharacter.auraColor
+      : activeCharacter?.id === 'bong-hinh-vo-dien'
+        ? 'red'
+        : activeCharacter?.id === 'natsu-dragneel'
+          ? 'orange-red'
+          : activeCharacter?.id === 'naruto-uzumaki'
+            ? 'yellow-orange'
+            : activeCharacter?.id === 'gojo-satoru'
+              ? 'blue-white'
+              : activeCharacter?.id === 'harry-potter'
+                ? 'blue-orange'
+                : activeCharacter?.id === 'haruka-sakura'
+                  ? 'green-yellow'
+                  : activeCharacter?.id === 'tanjiro-kamado'
+                    ? 'green-red'
+                    : activeCharacter?.id === 'quan-thuong-tieu'
+                      ? 'white-blue'
+                      : activeCharacter?.id === 'diep-kieu'
+                        ? 'brown-red'
+                        : activeCharacter?.id === 'iruma-suzuki'
+                          ? 'blue'
+                          : 'gold';
 
   const matchedWorld = useMemo(() => {
     if (!activeCharacter) return worlds[0];
@@ -121,7 +158,7 @@ export function RoleplayPortalView({
       setPortalTransitioning(false);
       setEnteredWorld(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1150);
+    }, 2250);
   };
 
   const openCreateForm = () => {
@@ -191,13 +228,14 @@ export function RoleplayPortalView({
     <section className="relative h-screen w-screen overflow-hidden bg-[#06040d]">
       {/* Exact 16:9 aligned stage preserving cosmic sky & gate frame proportions */}
       <div
-        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden transition-transform duration-[1100ms] ease-in ${
-          portalTransitioning ? 'scale-[1.18]' : 'scale-100'
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden transition-transform duration-[2200ms] ease-in-out ${
+          portalTransitioning ? 'scale-[1.30]' : 'scale-100'
         }`}
         style={{
           aspectRatio: '16 / 9',
           width: 'max(100vw, calc(100vh * 16 / 9))',
           height: 'max(100vh, calc(100vw * 9 / 16))',
+          transformOrigin: '50% 56%',
         }}
       >
         {/* 1. Cosmic Purple Sky Backdrop */}
@@ -208,64 +246,43 @@ export function RoleplayPortalView({
           className="absolute inset-0 h-full w-full select-none object-cover object-center"
         />
 
-        {/* Ambient golden-violet portal glow around doorway (expands behind character on entry) */}
+        {/* 2. Soft Frameless Light Aura Directly Behind Character (gold or red per character) */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 blur-2xl transition-all duration-[1100ms] ease-out ${
-            portalTransitioning ? 'scale-[1.85] opacity-100' : 'animate-aurora opacity-75'
-          }`}
+          className="pointer-events-none absolute z-[2]"
           style={{
+            left: '25%',
+            width: '50%',
+            top: '-22.38%',
+            height: '180%',
             background:
-              'radial-gradient(ellipse 45% 57% at 50% 54%, rgba(251, 191, 36, 0.54) 0%, rgba(245, 158, 11, 0.32) 49%, rgba(168, 85, 247, 0.22) 75%, transparent 94%)',
+              auraTone === 'red'
+                ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(128, 16, 30, 0.88) 0%, rgba(88, 10, 20, 0.82) 25%, rgba(28, 4, 8, 0.96) 46%, rgba(6, 2, 4, 0.82) 66%, transparent 84%)'
+                : auraTone === 'orange-red'
+                  ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(255, 168, 76, 0.97) 0%, rgba(249, 77, 22, 0.78) 31%, rgba(210, 38, 16, 0.52) 56%, transparent 82%)'
+                  : auraTone === 'yellow-orange'
+                    ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(254, 232, 118, 0.95) 0%, rgba(251, 168, 36, 0.78) 33%, rgba(245, 124, 16, 0.48) 58%, transparent 82%)'
+                    : auraTone === 'blue-white'
+                      ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(240, 249, 255, 0.96) 0%, rgba(125, 211, 252, 0.82) 32%, rgba(56, 189, 248, 0.46) 58%, transparent 82%)'
+                      : auraTone === 'blue-orange'
+                        ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(248, 252, 255, 0.96) 0%, rgba(219, 240, 255, 0.88) 24%, rgba(125, 211, 252, 0.72) 44%, rgba(251, 146, 60, 0.62) 64%, rgba(234, 88, 12, 0.36) 76%, transparent 86%)'
+                        : auraTone === 'green-yellow'
+                          ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(116, 152, 72, 0.94) 0%, rgba(74, 107, 46, 0.88) 32%, rgba(234, 179, 8, 0.68) 58%, rgba(202, 138, 4, 0.36) 75%, transparent 86%)'
+                          : auraTone === 'green-red'
+                            ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(56, 206, 168, 0.94) 0%, rgba(16, 150, 118, 0.84) 30%, rgba(168, 66, 48, 0.78) 56%, rgba(120, 44, 32, 0.46) 74%, transparent 86%)'
+                            : auraTone === 'white-blue'
+                              ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(255, 255, 255, 0.98) 0%, rgba(226, 242, 255, 0.9) 26%, rgba(59, 130, 246, 0.72) 52%, rgba(29, 78, 216, 0.42) 72%, transparent 86%)'
+                              : auraTone === 'brown-red'
+                                ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(176, 114, 76, 0.96) 0%, rgba(142, 82, 52, 0.9) 34%, rgba(112, 60, 38, 0.82) 52%, rgba(188, 36, 46, 0.66) 68%, rgba(128, 18, 28, 0.36) 78%, transparent 88%)'
+                                : auraTone === 'blue'
+                                  ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(147, 197, 253, 0.94) 0%, rgba(59, 130, 246, 0.86) 32%, rgba(29, 78, 216, 0.62) 58%, rgba(30, 58, 138, 0.34) 76%, transparent 86%)'
+                                  : 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(254, 240, 138, 0.94) 0%, rgba(251, 191, 36, 0.62) 35%, rgba(245, 158, 11, 0.32) 60%, transparent 82%)',
+            filter: 'blur(30px)',
+            opacity: 1,
           }}
         />
 
-        {/* 2. Portal Backdrop BEHIND Gate 02 & Character (Aligned with 02 archway) */}
-        <div
-          className="pointer-events-none absolute z-[2] overflow-hidden"
-          style={{
-            left: '40.5%',
-            width: '19%',
-            top: '20.5%',
-            height: '65.5%',
-            borderRadius: '50% 50% 0 0 / 26% 26% 0 0',
-            boxShadow: 'inset 0 0 42px rgba(251, 191, 36, 0.48)',
-          }}
-        >
-          {/* World atmosphere backdrop behind the representative character */}
-          {matchedWorld?.imageUrl && (
-            <img
-              key={`world-bg-${matchedWorld.id}`}
-              src={matchedWorld.imageUrl}
-              alt=""
-              aria-hidden="true"
-              referrerPolicy="no-referrer"
-              className="animate-world-enter absolute inset-0 h-full w-full object-cover object-center opacity-45 blur-[1px]"
-            />
-          )}
-          {/* Golden luminous doorway sanctuary aura behind the character */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 44%, rgba(254, 240, 138, 0.56) 0%, rgba(245, 158, 11, 0.38) 55%, rgba(217, 119, 6, 0.2) 86%, transparent 100%)',
-            }}
-          />
-
-          {/* Expanding luminous light BEHIND the character when entering the world */}
-          {portalTransitioning && (
-            <div
-              aria-hidden="true"
-              className="animate-gold-entry pointer-events-none absolute inset-0 z-[1]"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 46%, rgba(254, 249, 195, 0.96) 0%, rgba(251, 191, 36, 0.76) 50%, rgba(217, 119, 6, 0.34) 82%, transparent 100%)',
-              }}
-            />
-          )}
-        </div>
-
-        {/* 2B. Representative Character Scaled to Fit Gate Archway (Behind Gate 02 & 3D Doors) */}
+        {/* 2B. Representative Character Scaled to Fit Gate Archway (Behind Gate 02) */}
         <div
           className="pointer-events-none absolute z-[3] flex items-end justify-center"
           style={{
@@ -281,11 +298,11 @@ export function RoleplayPortalView({
               src={activeCharacter.imageUrl}
               alt={activeCharacter.name}
               referrerPolicy="no-referrer"
-              className="animate-world-enter h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_40px_rgba(251,191,36,0.68)]"
+              className="animate-world-enter h-full w-full select-none object-contain object-bottom"
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center px-3 text-center">
-              <Sparkles className="h-8 w-8 text-amber-200/85" />
+              <Sparkles className="h-8 w-8 text-purple-200/85" />
               <p className="font-display mt-2 text-lg font-semibold text-white">
                 {activeCharacter?.name}
               </p>
@@ -293,52 +310,12 @@ export function RoleplayPortalView({
           )}
         </div>
 
-        {/* 2C. Threshold Mist & 3D Inward-Rotating Filigree Portal Doors (Inside Archway, In Front of Character) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-[5] overflow-hidden"
-          style={{
-            left: '40.5%',
-            width: '19%',
-            top: '20.5%',
-            height: '65.5%',
-            borderRadius: '50% 50% 0 0 / 26% 26% 0 0',
-            perspective: '1100px',
-          }}
-        >
-          {/* Warm golden threshold shimmer at doorway floor (no dark shadow overlay) */}
-          <div
-            className="pointer-events-none absolute inset-0 z-[1]"
-            style={{
-              background:
-                'radial-gradient(ellipse 83% 31% at 50% 94%, rgba(253, 224, 71, 0.42) 0%, rgba(245, 158, 11, 0.2) 60%, transparent 100%)',
-            }}
-          />
-
-          {/* 3D Inward-Rotating Sheer Golden Filigree Portal Doors */}
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-1/2 origin-left border-r border-amber-200/60 bg-gradient-to-r from-amber-300/12 via-amber-200/8 to-amber-100/18 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              transform: portalTransitioning ? 'rotateY(-122deg)' : 'rotateY(-74deg)',
-              boxShadow: 'inset -6px 0 22px rgba(251, 191, 36, 0.45)',
-            }}
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-1/2 origin-right border-l border-amber-200/60 bg-gradient-to-l from-amber-300/12 via-amber-200/8 to-amber-100/18 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              transform: portalTransitioning ? 'rotateY(122deg)' : 'rotateY(74deg)',
-              boxShadow: 'inset 6px 0 22px rgba(251, 191, 36, 0.45)',
-            }}
-          />
-
-        </div>
-
         {/* 3. Foreground Gothic Gate 02 (Unmodified shape, flowers, banners & lanterns) */}
         <img
           src={MAGIC_GATE_FRAME_SRC}
           alt="Cổng ma thuật Hắc Lãnh Nguyệt"
           referrerPolicy="no-referrer"
-          className="pointer-events-none relative z-10 h-full w-full select-none object-cover object-center drop-shadow-[0_0_30px_rgba(251,191,36,0.42)]"
+          className="pointer-events-none relative z-10 h-full w-full select-none object-cover object-center"
         />
 
         {/* Left & Right Arrow Navigation Tightly Flanking Gate 02 */}
@@ -363,7 +340,7 @@ export function RoleplayPortalView({
         </button>
       </div>
 
-      {/* Frameless BƯỚC VÀO THẾ GIỚI Button with Golden Radial Aura & White Text (hides immediately on click) */}
+      {/* Frameless BƯỚC VÀO THẾ GIỚI Button matching active character aura (hides immediately on click) */}
       {activeCharacter && !portalTransitioning && (
         <div className="fixed bottom-5 left-1/2 z-20 -translate-x-1/2 text-center">
           <button
@@ -371,16 +348,234 @@ export function RoleplayPortalView({
             onClick={handleEnterWorld}
             className="group relative inline-flex items-center justify-center px-14 py-4 text-xs font-semibold tracking-[0.2em] text-white transition-all duration-300 hover:scale-[1.05] focus-visible:outline-none"
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full bg-radial from-amber-400/78 via-amber-500/44 to-transparent blur-lg transition-all duration-300 group-hover:scale-110 group-hover:from-amber-300/92 group-hover:via-amber-500/58"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full bg-radial from-yellow-200/68 via-amber-400/38 to-transparent blur-md transition-all duration-300 group-hover:from-yellow-100/88"
-            />
+            {auraTone === 'red' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(128, 16, 30, 0.85) 0%, rgba(88, 10, 20, 0.78) 28%, rgba(28, 4, 8, 0.9) 55%, rgba(6, 2, 4, 0.72) 78%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(159, 28, 46, 0.78) 0%, rgba(88, 10, 20, 0.58) 45%, rgba(28, 4, 8, 0.45) 75%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'orange-red' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 138, 48, 0.85) 0%, rgba(249, 77, 22, 0.66) 38%, rgba(210, 38, 16, 0.34) 68%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 178, 92, 0.78) 0%, rgba(249, 77, 22, 0.48) 52%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'yellow-orange' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(254, 226, 98, 0.88) 0%, rgba(251, 168, 36, 0.68) 40%, rgba(245, 124, 16, 0.38) 70%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 242, 148, 0.8) 0%, rgba(251, 168, 36, 0.5) 54%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'blue-white' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(240, 249, 255, 0.9) 0%, rgba(125, 211, 252, 0.72) 40%, rgba(56, 189, 248, 0.38) 70%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.86) 0%, rgba(125, 211, 252, 0.52) 54%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'blue-orange' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(240, 249, 255, 0.92) 0%, rgba(147, 218, 255, 0.74) 46%, rgba(251, 146, 60, 0.6) 72%, rgba(234, 88, 12, 0.3) 86%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(186, 230, 253, 0.7) 46%, rgba(251, 146, 60, 0.45) 75%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'green-yellow' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(74, 107, 46, 0.92) 0%, rgba(116, 152, 72, 0.72) 36%, rgba(234, 179, 8, 0.66) 66%, rgba(202, 138, 4, 0.34) 84%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(132, 169, 88, 0.86) 0%, rgba(250, 204, 21, 0.54) 62%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'green-red' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(16, 150, 118, 0.9) 0%, rgba(56, 206, 168, 0.68) 36%, rgba(168, 66, 48, 0.76) 66%, rgba(120, 44, 32, 0.42) 84%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(94, 226, 192, 0.82) 0%, rgba(182, 78, 56, 0.58) 62%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'white-blue' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.94) 0%, rgba(191, 219, 254, 0.8) 36%, rgba(59, 130, 246, 0.68) 66%, rgba(29, 78, 216, 0.36) 84%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.92) 0%, rgba(96, 165, 250, 0.62) 60%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'brown-red' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(142, 82, 52, 0.94) 0%, rgba(168, 108, 72, 0.78) 46%, rgba(112, 60, 38, 0.72) 60%, rgba(188, 36, 46, 0.62) 76%, rgba(128, 18, 28, 0.32) 88%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(192, 128, 86, 0.88) 0%, rgba(142, 82, 52, 0.68) 48%, rgba(196, 44, 52, 0.46) 76%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'blue' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(59, 130, 246, 0.92) 0%, rgba(37, 99, 235, 0.76) 40%, rgba(29, 78, 216, 0.44) 72%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(147, 197, 253, 0.86) 0%, rgba(59, 130, 246, 0.58) 58%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full bg-radial from-amber-400/78 via-amber-500/44 to-transparent blur-lg transition-all duration-300 group-hover:scale-110 group-hover:from-amber-300/92 group-hover:via-amber-500/58"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full bg-radial from-yellow-200/68 via-amber-400/38 to-transparent blur-md transition-all duration-300 group-hover:from-yellow-100/88"
+                />
+              </>
+            )}
             <span className="relative z-10 inline-flex items-center gap-2 text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.92)]">
-              <Sparkles className="h-3.5 w-3.5 text-white drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]" />
+              <Sparkles
+                className={`h-3.5 w-3.5 text-white ${
+                  auraTone === 'red'
+                    ? 'drop-shadow-[0_0_8px_rgba(159,28,46,0.95)]'
+                    : auraTone === 'orange-red'
+                      ? 'drop-shadow-[0_0_8px_rgba(249,77,22,0.95)]'
+                      : auraTone === 'yellow-orange'
+                        ? 'drop-shadow-[0_0_8px_rgba(251,168,36,0.95)]'
+                        : auraTone === 'blue-white'
+                          ? 'drop-shadow-[0_0_8px_rgba(125,211,252,0.95)]'
+                          : auraTone === 'blue-orange'
+                            ? 'drop-shadow-[0_0_8px_rgba(186,230,253,0.95)]'
+                            : auraTone === 'green-yellow'
+                              ? 'drop-shadow-[0_0_8px_rgba(250,204,21,0.95)]'
+                              : auraTone === 'green-red'
+                                ? 'drop-shadow-[0_0_8px_rgba(182,78,56,0.95)]'
+                                : auraTone === 'white-blue'
+                                  ? 'drop-shadow-[0_0_8px_rgba(96,165,250,0.95)]'
+                                  : auraTone === 'brown-red'
+                                    ? 'drop-shadow-[0_0_8px_rgba(212,54,62,0.95)]'
+                                    : auraTone === 'blue'
+                                      ? 'drop-shadow-[0_0_8px_rgba(96,165,250,0.95)]'
+                                      : 'drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]'
+                }`}
+              />
               <span>BƯỚC VÀO THẾ GIỚI</span>
             </span>
           </button>

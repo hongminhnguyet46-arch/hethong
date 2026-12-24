@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: #06040d;
+    color: #efeaf8;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Custom obsidian scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(12, 7, 24, 0.85);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(157, 92, 255, 0.35);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(192, 132, 252, 0.55);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rune-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rune-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rune-spin-fast {
+  from {
+    transform: rotate(0deg) scale(1.06);
+  }
+  to {
+    transform: rotate(360deg) scale(1.06);
+  }
+}
+
+@keyframes gate-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-8px);
+  }
+  36% {
+    transform: translateX(7px);
+  }
+  54% {
+    transform: translateX(-5px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+  88% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes seal-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.5));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 28px rgba(196, 152, 255, 0.9));
+  }
+}
+
+@keyframes world-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-drift {
+  0%,
+  100% {
+    transform: scale(1.015);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes door-tremble {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(-1.5px, 0.5px, 0);
+  }
+  36% {
+    transform: translate3d(1.5px, -0.5px, 0);
+  }
+  54% {
+    transform: translate3d(-1px, 0.5px, 0);
+  }
+  72% {
+    transform: translate3d(1px, -0.3px, 0);
+  }
+  88% {
+    transform: translate3d(-0.5px, 0.2px, 0);
+  }
+}
+
+.animate-rune-slow {
+  animation: rune-spin-slow 42s linear infinite;
+}
+
+.animate-door-tremble {
+  animation: door-tremble 0.42s ease-in-out 1;
+}
+
+.animate-rune-reverse {
+  animation: rune-spin-reverse 28s linear infinite;
+}
+
+.animate-rune-awakened {
+  animation: rune-spin-fast 9s linear infinite;
+}
+
+.animate-gate-shake {
+  animation: gate-shake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-aurora {
+  animation: aurora-breathe 7s ease-in-out infinite;
+}
+
+.animate-seal-pulse {
+  animation: seal-pulse 3.2s ease-in-out infinite;
+}
+
+.animate-world-enter {
+  animation: world-enter 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-panel-rise {
+  animation: panel-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-drift {
+  animation: backdrop-drift 22s ease-in-out infinite;
+}
+
+@keyframes gold-entry-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  45% {
+    opacity: 0.72;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.96;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes gold-arrive-fade {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-gold-entry {
+  animation: gold-entry-bloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-gold-arrive {
+  animation: gold-arrive-fade 0.85s ease-out forwards;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rune-slow,
+  .animate-rune-reverse,
+  .animate-rune-awakened,
+  .animate-aurora,
+  .animate-seal-pulse,
+  .animate-backdrop-drift,
+  .animate-gate-shake,
+  .animate-world-enter,
+  .animate-panel-rise,
+  .animate-gold-entry,
+  .animate-gold-arrive {
+    animation: none !important;
+  }
+}

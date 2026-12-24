@@ -1,0 +1,6 @@
+{
+  "name": "Hệ thống Thần Giới",
+  "description": "Cổng hệ thống huyền huyễn và thế giới tu tiên tối cao của Hắc Lãnh Nguyệt với xác thực máy chủ an toàn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

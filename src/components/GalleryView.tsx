@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { CHARACTER_BACKDROP_MAP } from '../data/worldData';
 import { readFileAsDataUrl } from '../utils/characterStore';
 import { playClickChime } from '../utils/sound';
 import type {
@@ -249,6 +250,9 @@ export function GalleryView({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleItems.map((item) => {
           const isCustomEntry = !item.id.startsWith('sync-');
+          const charBackdrop = item.id.startsWith('sync-char-')
+            ? CHARACTER_BACKDROP_MAP[item.id.slice('sync-char-'.length)]
+            : undefined;
           return (
             <article
               key={item.id}
@@ -262,27 +266,50 @@ export function GalleryView({
                 }}
                 className="relative aspect-[16/10] w-full overflow-hidden bg-[#05020c] text-left"
               >
+                {charBackdrop && (
+                  <>
+                    <img
+                      src={charBackdrop.src}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 h-full w-full object-cover object-center opacity-90 transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background: charBackdrop.glowGradient,
+                        opacity: charBackdrop.cardGlowOpacity,
+                      }}
+                    />
+                  </>
+                )}
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
                     alt={item.title}
                     referrerPolicy="no-referrer"
-                    className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                      item.category === 'character'
-                        ? 'object-cover object-top'
-                        : 'object-cover object-center'
-                    }`}
+                    className={
+                      charBackdrop
+                        ? 'relative z-10 h-full w-full object-contain object-bottom pt-2 transition-transform duration-500 group-hover:scale-105'
+                        : `h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                            item.category === 'character'
+                              ? 'object-cover object-top'
+                              : 'object-cover object-center'
+                          }`
+                    }
                   />
                 ) : item.symbolType ? (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#170b30] to-[#080412]">
                     <FactionEmblemCardSvg type={item.symbolType} />
                   </div>
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-purple-200/60">
+                  <div className="relative z-10 flex h-full items-center justify-center text-xs text-purple-200/60">
                     Tư liệu ký ức
                   </div>
                 )}
-                <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200/40 bg-[#0b0518]/85 px-3 py-1.5 text-xs font-medium text-white">
                     <Eye className="h-3.5 w-3.5" />
                     <span>Phóng to</span>
@@ -342,14 +369,44 @@ export function GalleryView({
             </button>
 
             {lightboxItem.imageUrl ? (
-              <div className="flex max-h-[68vh] items-center justify-center bg-[#04020a]">
-                <img
-                  src={lightboxItem.imageUrl}
-                  alt={lightboxItem.title}
-                  referrerPolicy="no-referrer"
-                  className="max-h-[68vh] w-auto object-contain"
-                />
-              </div>
+              (() => {
+                const lightboxBackdrop = lightboxItem.id.startsWith('sync-char-')
+                  ? CHARACTER_BACKDROP_MAP[lightboxItem.id.slice('sync-char-'.length)]
+                  : undefined;
+                return (
+                  <div className="relative flex max-h-[68vh] min-h-[20rem] items-end justify-center overflow-hidden bg-[#04020a]">
+                    {lightboxBackdrop && (
+                      <>
+                        <img
+                          src={lightboxBackdrop.src}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background: lightboxBackdrop.glowGradient,
+                            opacity: lightboxBackdrop.detailGlowOpacity,
+                          }}
+                        />
+                      </>
+                    )}
+                    <img
+                      src={lightboxItem.imageUrl}
+                      alt={lightboxItem.title}
+                      referrerPolicy="no-referrer"
+                      className={
+                        lightboxBackdrop
+                          ? 'relative z-10 max-h-[68vh] w-auto object-contain object-bottom pt-4'
+                          : 'max-h-[68vh] w-auto object-contain'
+                      }
+                    />
+                  </div>
+                );
+              })()
             ) : (
               <div className="flex h-64 items-center justify-center bg-gradient-to-b from-[#170b30] to-[#080412]">
                 <FactionEmblemCardSvg type={lightboxItem.symbolType} />

@@ -26,6 +26,10 @@ export const MAGIC_GATE_FRAME_SRC = '/assets/aistudio/02_MAIN_GATE_FRAME.png_24d
 export const PURPLE_SKY_GATE_SRC = '/assets/aistudio/C_ng_tr_i_t_m_huy_n__o_r_ng_m__611027ad.png';
 export const KORO_SENSEI_PORTRAIT_SRC =
   '/assets/aistudio/Koro-sensei_ph_p_s__h_c_thu_t_huy_n_b__97754a5e.png';
+export const CRYSTAL_PEDESTAL_TOP_SRC =
+  '/assets/aistudio/crystal_pedestal_top.png';
+export const CRYSTAL_PEDESTAL_BOTTOM_SRC =
+  '/assets/aistudio/crystal_pedestal_bottom.png';
 export const SLENDERMAN_PORTRAIT_SRC =
   '/assets/aistudio/B_ng_h_nh_v__di_n_gi_a_x_c_tu__en__1__659163a0.png';
 export const NATSU_PORTRAIT_SRC =
@@ -33,19 +37,178 @@ export const NATSU_PORTRAIT_SRC =
 export const NARUTO_PORTRAIT_SRC =
   '/assets/aistudio/Naruto_v_i_Rasengan_r_c_s_ng_d03da1df.png';
 export const GOJO_PORTRAIT_SRC =
-  '/assets/aistudio/Gojo_Satoru_v_i_m_i_t_c_b_c_uy_nghi_m_6186da2a.png';
+  '/assets/aistudio/Nh_n_v_t_anime_b_t_m_t_t_o_d_ng_t__tin_904711a6.png';
 export const HARRY_POTTER_PORTRAIT_SRC =
-  '/assets/aistudio/Ph_p_s__tr___o_cho_ng_Gryffindor_de351d90.png';
+  '/assets/aistudio/Ph_p_s__Gryffindor__i_m_l_nh_f37641a9.png';
 export const HARUKA_SAKURA_PORTRAIT_SRC =
   '/assets/aistudio/Haruka_Sakura__Kh__Ch_t_L_nh_L_ng_b00b0635.png';
 export const TANJIRO_PORTRAIT_SRC =
   '/assets/aistudio/Tanjiro_Kamado_v_i_ki_m_v__haori_tung_bay_69adef99.png';
 export const QUAN_THUONG_TIEU_PORTRAIT_SRC =
-  '/assets/aistudio/Nam_Nh_n_H_c_Kim_Wuxia_Ki_u_H_nh_3cd0437b.png';
+  '/assets/aistudio/Nam_Nh_n_H_c_V_____V__ng_7c564f5d.png';
 export const DIEP_KIEU_PORTRAIT_SRC =
   '/assets/aistudio/N__hi_p_xianxia__o____ki_u_h_nh_b53766d5.png';
 export const IRUMA_SUZUKI_PORTRAIT_SRC =
   '/assets/aistudio/Iruma_Suzuki_t_o_d_ng_n_ng___ng_9a369e0a.png';
+export const IRUMA_BABYL_BACKDROP_SRC =
+  '/assets/aistudio/H_c_vi_n_Babyls_d__i_tr_ng_t_m_92f7091b.png';
+export const NARUTO_KONOHA_BACKDROP_SRC =
+  '/assets/aistudio/L_ng_shinobi_d__i_n_i____ch_m_kh_c_84ed1a89.png';
+export const TRUONG_DICH_FROZEN_BACKDROP_SRC =
+  '/assets/aistudio/Th_nh_ph__b_ng_gi__gi_a_b_o_tuy_t_c099f335.png';
+export const KORO_SCHOOLYARD_BACKDROP_SRC =
+  '/assets/aistudio/S_n_tr__ng_d__i_ng_n_n_i_kh_ng_l__a68cc69c.png';
+export const HARRY_POTTER_HALL_BACKDROP_SRC =
+  '/assets/aistudio/__i_s_nh_Gothic_huy_n_di_u_r_c_n_n_ab7aa02b.png';
+export const NATSU_FAIRYTAIL_BACKDROP_SRC =
+  '/assets/aistudio/Th__tr_n_h_i_ph_p_s__d__i_l_u___i_m_y_6f102679.png';
+export const SLENDERMAN_FOREST_BACKDROP_SRC =
+  '/assets/aistudio/Khu_r_ng_s__ng_m__d__i__nh_tr_ng_efc657ea.png';
+export const GOJO_SHRINE_BACKDROP_SRC =
+  '/assets/aistudio/__n_c__d__i_t_n_hoa_anh___o_e62a8684.png';
+export const NATRA_PALACE_BACKDROP_SRC =
+  '/assets/aistudio/Thi_n_Cung_Gi_a_M_y_N_i_bb2ff6f9.png';
+export const DIEP_KIEU_SECT_BACKDROP_SRC =
+  '/assets/aistudio/Thi_n_M_n_V_n_H_i_C__T__7f8c911d.png';
+export const QUAN_THUONG_TIEU_TOWN_BACKDROP_SRC =
+  '/assets/aistudio/Ph__c__b_n_s_ng_d__i_tr_ng_r_m_1a656120.png';
+export const HARUKA_SAKURA_SCHOOL_BACKDROP_SRC =
+  '/assets/aistudio/Con____ng_Hoa_Anh___o___n_Tr__ng_12408155.png';
+export const TANJIRO_VILLAGE_BACKDROP_SRC =
+  '/assets/aistudio/L_ng_n_i_Nh_t_B_n_thanh_b_nh_d__i_n_ng_mai_42fa6e42.png';
+export const HAN_BOI_THAP_STAGE_BACKDROP_SRC =
+  '/assets/aistudio/S_n_kh_u__o_thu_t_gi_a_mu_n_l__b_i_defa70fc.png';
+
+export const CHARACTER_BACKDROP_MAP: Record<
+  string,
+  {
+    src: string;
+    alt: string;
+    glowGradient: string;
+    cardGlowOpacity: number;
+    detailGlowOpacity: number;
+  }
+> = {
+  'koro-sensei': {
+    src: KORO_SCHOOLYARD_BACKDROP_SRC,
+    alt: 'Sân trường lớp 3-E dưới ngọn núi khổng lồ',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(254, 240, 138, 0.48) 0%, rgba(251, 191, 36, 0.32) 55%, rgba(245, 158, 11, 0.16) 78%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'bong-hinh-vo-dien': {
+    src: SLENDERMAN_FOREST_BACKDROP_SRC,
+    alt: 'Khu rừng sương mù dưới ánh trăng',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(128, 16, 30, 0.56) 0%, rgba(88, 10, 20, 0.42) 48%, rgba(20, 4, 8, 0.32) 78%, transparent 100%)',
+    cardGlowOpacity: 0.42,
+    detailGlowOpacity: 0.45,
+  },
+  'natsu-dragneel': {
+    src: NATSU_FAIRYTAIL_BACKDROP_SRC,
+    alt: 'Thị trấn hội pháp sư Fairy Tail dưới lâu đài mây',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(251, 146, 60, 0.50) 0%, rgba(234, 88, 12, 0.38) 52%, rgba(220, 38, 38, 0.24) 76%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'gojo-satoru': {
+    src: GOJO_SHRINE_BACKDROP_SRC,
+    alt: 'Đền cổ chú thuật dưới tán hoa anh đào',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(224, 242, 254, 0.52) 0%, rgba(96, 165, 250, 0.34) 52%, rgba(59, 130, 246, 0.20) 76%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'harry-potter': {
+    src: HARRY_POTTER_HALL_BACKDROP_SRC,
+    alt: 'Đại sảnh Gothic Hogwarts rực ánh nến',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(191, 219, 254, 0.44) 0%, rgba(96, 165, 250, 0.28) 42%, rgba(249, 115, 22, 0.30) 70%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'haruka-sakura': {
+    src: HARUKA_SAKURA_SCHOOL_BACKDROP_SRC,
+    alt: 'Con đường hoa anh đào đến trường Furin',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(101, 148, 72, 0.46) 0%, rgba(84, 128, 60, 0.34) 44%, rgba(250, 204, 21, 0.28) 72%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'tanjiro-kamado': {
+    src: TANJIRO_VILLAGE_BACKDROP_SRC,
+    alt: 'Làng núi Nhật Bản Sát Quỷ Đội dưới nắng mai',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(56, 206, 168, 0.44) 0%, rgba(16, 150, 118, 0.32) 42%, rgba(168, 66, 48, 0.32) 72%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'quan-thuong-tieu': {
+    src: QUAN_THUONG_TIEU_TOWN_BACKDROP_SRC,
+    alt: 'Phố cổ bên sông dưới trăng rằm Quân Thường Tiếu',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(255, 255, 255, 0.46) 0%, rgba(219, 234, 254, 0.34) 38%, rgba(59, 130, 246, 0.30) 68%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'diep-kieu': {
+    src: DIEP_KIEU_SECT_BACKDROP_SRC,
+    alt: 'Thiên Môn Vân Hải cổ tự giữa núi non thác nước',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(176, 114, 76, 0.50) 0%, rgba(142, 82, 52, 0.40) 44%, rgba(188, 36, 46, 0.30) 72%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'iruma-suzuki': {
+    src: IRUMA_BABYL_BACKDROP_SRC,
+    alt: 'Học viện Babyls dưới trăng tím',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(96, 165, 250, 0.58) 0%, rgba(29, 78, 216, 0.36) 62%, transparent 100%)',
+    cardGlowOpacity: 0.45,
+    detailGlowOpacity: 0.48,
+  },
+  'naruto-uzumaki': {
+    src: NARUTO_KONOHA_BACKDROP_SRC,
+    alt: 'Làng Lá Konoha dưới tượng đá các Hokage',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(251, 191, 36, 0.52) 0%, rgba(234, 88, 12, 0.34) 62%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'truong-dich': {
+    src: TRUONG_DICH_FROZEN_BACKDROP_SRC,
+    alt: 'Thành phố băng giá giữa bão tuyết Toàn Cầu Băng Phong',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(99, 102, 241, 0.46) 0%, rgba(30, 58, 138, 0.38) 58%, rgba(15, 23, 42, 0.25) 82%, transparent 100%)',
+    cardGlowOpacity: 0.38,
+    detailGlowOpacity: 0.42,
+  },
+  natra: {
+    src: NATRA_PALACE_BACKDROP_SRC,
+    alt: 'Thiên Cung giữa mây núi',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(220, 38, 38, 0.46) 0%, rgba(234, 88, 12, 0.38) 44%, rgba(250, 204, 21, 0.28) 72%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+  'han-boi-thap': {
+    src: HAN_BOI_THAP_STAGE_BACKDROP_SRC,
+    alt: 'Sân khấu ảo thuật giữa muôn lá bài dưới ánh đèn tím',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(255, 255, 255, 0.46) 0%, rgba(233, 213, 255, 0.36) 36%, rgba(168, 85, 247, 0.36) 66%, rgba(88, 28, 135, 0.24) 84%, transparent 100%)',
+    cardGlowOpacity: 0.36,
+    detailGlowOpacity: 0.38,
+  },
+};
+
+export const TRUONG_DICH_PORTRAIT_SRC =
+  '/assets/aistudio/Nam_B_ng_Gi__Tri_u_H_i_Tuy_t_Th_n_51eb31f2.png';
+export const NATRA_PORTRAIT_SRC =
+  '/assets/aistudio/Thi_u_Ni_n_Na_Tra_Gi_a_H_a_Di_m_094070d5.png';
+export const HAN_BOI_THAP_PORTRAIT_SRC =
+  '/assets/aistudio/Ph_p_s__huy_n_b__v_i_m_t_n__ng_c_t_m_55cc8f07.png';
 
 export const ROLEPLAY_HOME_INTRO =
   'Chào mừng bước vào Hắc Lãnh Nguyệt — thế giới Gothic Fantasy huyền bí dưới ánh trăng tím vĩnh cửu. Hãy chọn một nhân vật để đọc hồ sơ, lắng nghe lời mở đầu của họ và tự do viết nên lời thoại cùng hành động của riêng bạn.';
@@ -57,10 +220,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Đại Giáo Sư Cổ Thư Trăng Khuyết · Chủ Nhiệm Ngoại Giới',
     shortDesc:
       'Thực thể bí ẩn mang nụ cười bất biến khoác áo lễ phục tốt nghiệp trăng khuyết, nắm giữ pho cổ thư ánh vàng tím và tốc độ siêu việt.',
-    worldId: 'world-hoc-vien',
-    worldName: 'Học Viện Ma Pháp & Thư Viện Mật Ấn',
+    worldId: 'world-koro-kunugigaoka',
+    worldName: 'Trường Kunugigaoka, Lớp 3-E',
     worldDescription:
-      'Khu điện đường Gothic trang nghiêm lưu giữ hàng vạn cổ thư bay lơ lửng dưới ánh nến vàng tím và phong ấn băng tinh.',
+      'Sân trường cũ nằm yên trên ngọn núi xanh phía sau trường Kunugigaoka, nơi lớp 3-E học tập và rèn luyện dưới sự dẫn dắt của Koro-sensei.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Fantasy', 'Mystery', 'Action', 'Supernatural', 'Dark Fantasy'],
     age: 'Không rõ',
@@ -99,10 +262,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Quý Tộc Bóng Tối Giữa Xúc Tu Đen · Kẻ Canh Giữ Khe Nứt Đỏ',
     shortDesc:
       'Thực thể cao gầy không gương mặt trong bộ lễ phục Gothic đen tím, sau lưng uốn lượn những xúc tu bóng đêm và vầng hào quang đỏ thẫm.',
-    worldId: 'world-phao-dai',
-    worldName: 'Pháo Đài Trăng Tím',
+    worldId: 'world-slender-forest',
+    worldName: 'Khu Rừng Sương Mù',
     worldDescription:
-      'Tòa thành trì đá đen sừng sững với hàng trăm ngọn tháp nhọn vươn lên dưới mặt trăng tím khổng lồ, nơi đặt ngai vàng tối cao.',
+      'Khu rừng cổ thụ chìm trong sương mù lạnh lẽo dưới ánh trăng nhợt nhạt, nơi mọi thanh âm đều tắt lặng khi bóng hình không gương mặt xuất hiện.',
     faction: 'Ám Nguyệt Mật Các',
     genres: ['Dark Fantasy', 'Horror', 'Mystery', 'Supernatural', 'Gothic'],
     age: 'Không rõ',
@@ -141,10 +304,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Sát Long Nhân Hỏa Long · Kẻ Mang Ngọn Lửa Bất Diệt',
     shortDesc:
       'Chiến binh tóc hồng rực cháy với chiếc khăn quàng trắng, nắm đấm bùng lên ngọn lửa đỏ cam cùng ý chí không bao giờ khuất phục.',
-    worldId: 'world-cong-troi',
-    worldName: 'Quảng Trường Cổng Trời & Thánh Trì',
+    worldId: 'world-natsu-magnolia',
+    worldName: 'Thị Trấn Magnolia, Thế giới Pháp Sư',
     worldDescription:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
+      'Thị trấn nhộn nhịp dưới chân lâu đài mây nơi hội pháp sư Fairy Tail quy tụ, luôn sôi động bởi phép thuật và tình đồng đội.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Action', 'Fantasy', 'Adventure', 'Shonen', 'Supernatural'],
     age: 'Không rõ',
@@ -184,9 +347,9 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     shortDesc:
       'Chiến binh tóc vàng kiên cường khoác áo choàng đen hoa văn lửa cam, trên tay xoay tròn quả cầu Rasengan xanh rực giữa hào quang vàng cam.',
     worldId: 'world-cong-troi',
-    worldName: 'Quảng Trường Cổng Trời & Thánh Trì',
+    worldName: 'Làng Lá, Thế giới Ninja',
     worldDescription:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
+      'Ngôi làng shinobi trù phú ẩn mình giữa rừng cây xanh dưới vách đá khắc gương mặt các đời Hokage, nơi tinh thần Hỏa Chí được truyền nối qua bao thế hệ.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Action', 'Fantasy', 'Adventure', 'Shonen', 'Supernatural'],
     age: 'Không rõ',
@@ -225,10 +388,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Chú Thuật Sư Mạnh Nhất · Người Sở Hữu Vô Hạn & Lục Nhãn',
     shortDesc:
       'Chú thuật sư tóc bạc uy nghiêm bịt mắt đen, khoác đồng phục đen tím cổ cao, vươn tay giữa vầng hào quang xanh trắng vô tận.',
-    worldId: 'world-hoc-vien',
-    worldName: 'Học Viện Ma Pháp & Thư Viện Mật Ấn',
+    worldId: 'world-gojo-shrine',
+    worldName: 'Đền Cổ Hoa Anh Đào, Thế giới Chú Thuật',
     worldDescription:
-      'Khu điện đường Gothic trang nghiêm lưu giữ hàng vạn cổ thư bay lơ lửng dưới ánh nến vàng tím và phong ấn băng tinh.',
+      'Ngôi đền cổ kính nép dưới tán hoa anh đào rơi lất phất, tỏa ra luồng khí tức tĩnh lặng nhưng ẩn chứa kết giới chú thuật tối cường.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Action', 'Supernatural', 'Fantasy', 'Mystery', 'Dark Fantasy'],
     age: 'Không rõ',
@@ -267,10 +430,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Pháp Sư Trẻ Nhà Gryffindor · Người Giữ Đũa Phép Cổ',
     shortDesc:
       'Pháp sư trẻ khoác áo choàng Gryffindor đen lót đỏ thẫm cùng khăn sọc vàng cam, nâng cây đũa phép giữa vầng hào quang lam cam huyền bí.',
-    worldId: 'world-hoc-vien',
-    worldName: 'Học Viện Ma Pháp & Thư Viện Mật Ấn',
+    worldId: 'world-harry-hogwarts',
+    worldName: 'Đại Sảnh Hogwarts, Thế giới Phù Thủy',
     worldDescription:
-      'Khu điện đường Gothic trang nghiêm lưu giữ hàng vạn cổ thư bay lơ lửng dưới ánh nến vàng tím và phong ấn băng tinh.',
+      'Đại sảnh Gothic huyền diệu rực sáng hàng trăm ngọn nến lơ lửng dưới vòm trời đầy sao, nơi các phù thủy trẻ hội tụ và học tập phép thuật.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Fantasy', 'Mystery', 'Adventure', 'Magic', 'Dark Fantasy'],
     age: 'Không rõ',
@@ -309,10 +472,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Chiến Binh Bofurin · Khí Chất Lạnh Lùng Nơi Đầu Gió',
     shortDesc:
       'Thiếu niên tóc hai màu đen trắng với đôi mắt sắc bén, khoác đồng phục học sinh đen viền xanh lục bảo giữa vầng hào quang lục vàng.',
-    worldId: 'world-cong-troi',
-    worldName: 'Quảng Trường Cổng Trời & Thánh Trì',
+    worldId: 'world-haruka-furin',
+    worldName: 'Trường Furin, Con Đường Hoa Anh Đào',
     worldDescription:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
+      'Con đường rợp bóng hoa anh đào dẫn thẳng lên ngôi trường Furin dưới bầu trời xanh trong, nơi những thiếu niên bảo vệ thị trấn.',
     faction: 'Hội Đồng Tinh Tú',
     genres: ['Action', 'Drama', 'Shonen', 'Adventure', 'School'],
     age: 'Không rõ',
@@ -351,10 +514,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Kiếm Sĩ Diệt Quỷ · Người Giữ Thanh Nhật Luân Đao Đen',
     shortDesc:
       'Thiếu niên tóc đỏ rượu khoác áo haori caro xanh đen tung bay, nắm chắc thanh kiếm Nhật Luân giữa vầng hào quang xanh đỏ.',
-    worldId: 'world-cong-troi',
-    worldName: 'Quảng Trường Cổng Trời & Thánh Trì',
+    worldId: 'world-tanjiro-village',
+    worldName: 'Làng Núi Nhật Bản, Thế giới Săn Quỷ',
     worldDescription:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
+      'Ngôi làng núi thanh bình dưới nắng mai với cổng torii đỏ và rừng lá phong rực rỡ, nơi tiếng thác nước vang vọng giữa sườn non.',
     faction: 'Hội Đồng Tinh Tú',
     genres: ['Action', 'Fantasy', 'Shonen', 'Adventure', 'Supernatural'],
     age: 'Không rõ',
@@ -393,10 +556,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Tông Chủ Hắc Kim · Đệ Nhất Kiêu Hãnh Vạn Cổ Tông',
     shortDesc:
       'Tông chủ kiêu hãnh khoác hắc bào thêu rồng vàng kim tung bay, mái tóc đen buộc cao đội kim quan giữa vầng hào quang trắng lam uy nghiêm.',
-    worldId: 'world-phao-dai',
-    worldName: 'Pháo Đài Trăng Tím',
+    worldId: 'world-quan-town',
+    worldName: 'Phố Cổ Bên Sông Dưới Trăng Rằm',
     worldDescription:
-      'Tòa thành trì đá đen sừng sững với hàng trăm ngọn tháp nhọn vươn lên dưới mặt trăng tím khổng lồ, nơi đặt ngai vàng tối cao.',
+      'Khu phố cổ lung linh ánh đèn lồng soi bóng xuống mặt sông yên ả dưới vầng trăng rằm sáng vằng vặc và tán hoa trắng bay nhẹ.',
     faction: 'Tối Cao Điện Huyền Nguyệt',
     genres: ['Historical', 'Action', 'Fantasy', 'Xianxia', 'Comedy'],
     age: 'Không rõ',
@@ -435,10 +598,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Nữ Hiệp Hồng Y · Thiên Tài Phù Lục & Kiếm Đạo Kiêu Hãnh',
     shortDesc:
       'Nữ hiệp tóc đen nâu buộc cao với dải lụa đỏ, khoác hắc hồng bào đeo hồ lô và bùa vàng giữa vầng hào quang nâu hạt dẻ đỏ rực.',
-    worldId: 'world-phao-dai',
-    worldName: 'Pháo Đài Trăng Tím',
+    worldId: 'world-diep-kieu-sect',
+    worldName: 'Thiên Môn Vân Hải Cổ Tự',
     worldDescription:
-      'Tòa thành trì đá đen sừng sững với hàng trăm ngọn tháp nhọn vươn lên dưới mặt trăng tím khổng lồ, nơi đặt ngai vàng tối cao.',
+      'Cổ tự nguy nga vươn mình giữa biển mây cuồn cuộn trên đỉnh núi tiên cảnh, nơi các tu sĩ luyện kiếm và lĩnh ngộ thiên đạo.',
     faction: 'Tối Cao Điện Huyền Nguyệt',
     genres: ['Historical', 'Action', 'Fantasy', 'Xianxia', 'Comedy'],
     age: 'Không rõ',
@@ -477,10 +640,10 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
     title: 'Học Viên Babyls · Chàng Thiếu Niên Tốt Bụng Giữa Ma Giới',
     shortDesc:
       'Thiếu niên tóc xanh lam rạng rỡ trong bộ đồng phục Babyls xanh viền trắng cùng nơ đỏ, vươn tay thân thiện giữa vầng hào quang lam.',
-    worldId: 'world-hoc-vien',
-    worldName: 'Học Viện Ma Pháp & Thư Viện Mật Ấn',
+    worldId: 'world-iruma-babyls',
+    worldName: 'Học Viện Ác Ma Babyls',
     worldDescription:
-      'Khu điện đường Gothic trang nghiêm lưu giữ hàng vạn cổ thư bay lơ lửng dưới ánh nến vàng tím và phong ấn băng tinh.',
+      'Ngôi học viện đồ sộ của Ma Giới sừng sững dưới vầng trăng tím huyền ảo, nơi những ác ma trẻ tuổi rèn luyện ma lực và thứ bậc.',
     faction: 'Học Viện Ma Pháp Huyền Nguyệt',
     genres: ['Fantasy', 'Comedy', 'School', 'Adventure', 'Supernatural'],
     age: 'Không rõ',
@@ -511,6 +674,132 @@ export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
         '“A, chào bạn! Hình như tớ lại bị dịch chuyển nhầm chỗ rồi… nhưng nơi này trông tuyệt thật đấy! Tớ là Iruma — bạn cũng đang tham quan học viện này à?”',
       interactionPrompt:
         'Hãy đáp lại lời chào thân thiện của Iruma, hỏi về bộ đồng phục Babyls màu lam của cậu ấy hoặc cùng nhau dạo quanh thư viện.',
+    },
+  },
+  {
+    id: 'truong-dich',
+    name: 'Trương Dịch',
+    title: 'Kẻ Sống Sót Kỷ Băng Hà · Toàn Cầu Băng Phong',
+    shortDesc:
+      'Thanh niên tóc đen xanh lạnh lùng khoác áo choàng trắng xanh in hoa văn bông tuyết, nâng tinh thể băng giữa hào quang chàm đen.',
+    worldId: 'world-truong-dich-ice',
+    worldName: 'Thành Phố Băng Giá, Toàn Cầu Băng Phong',
+    worldDescription:
+      'Đô thị hiện đại bị chôn vùi trong băng tuyết trắng xóa và cơn bão lạnh âm độ bất tận, nơi kẻ thức tỉnh nắm giữ nguồn sống hiếm hoi.',
+    faction: 'Ám Nguyệt Mật Các',
+    genres: ['Action', 'Sci-Fi', 'Survival', 'Dark Fantasy', 'Supernatural'],
+    age: 'Không rõ',
+    gender: 'Nam',
+    race: 'Nhân Tộc',
+    appearance:
+      'Mái tóc đen ánh xanh rối nhẹ cùng đôi mắt xanh lạnh sắc bén đầy cảnh giác. Mặc áo trong đen tuyền phối quần cargo đen, bên ngoài khoác áo choàng cổ cao trắng xanh in biểu tượng bông tuyết, giày thể thao đen trắng xanh cùng dải băng tinh và tinh thể băng lơ lửng quanh bàn tay phải giữa hào quang chàm đen.',
+    personality:
+      'Tỉnh táo, thực tế, cẩn trọng đến mức tuyệt đối và không dễ tin người. Trải qua tận thế băng phong nên luôn ưu tiên sinh tồn, tính toán kỹ lưỡng từng bước đi và lạnh lùng với những kẻ mang dã tâm.',
+    biography:
+      'Mang theo dị năng không gian và ký ức khắc nghiệt từ kỷ nguyên Toàn Cầu Băng Phong, Trương Dịch bất ngờ bước qua khe nứt dẫn tới Hắc Lãnh Nguyệt. Dưới bầu trời đêm tím lạnh lẽo, những mảnh tinh thể băng xung quanh cậu vẫn tỏa sáng mờ ảo giữa vầng hào quang chàm đen sâu thẳm.',
+    abilitiesAndSkills:
+      'Dị năng không gian lưu trữ vô hạn, dựng kết giới phòng thủ kiên cố, điều khiển luồng hàn khí và tinh thể băng sắc bén cùng tư duy chiến thuật sinh tồn sắc lạnh.',
+    relationships:
+      'Giữ khoảng cách an toàn với mọi thế lực mới cho tới khi xác nhận rõ thiện ý; sẵn sàng hợp tác có điều kiện với những lữ khách đáng tin cậy.',
+    storyRole:
+      'Nhân vật sinh tồn lạnh lùng, mưu trí — đối tác nhập vai hấp dẫn cho các tuyến truyện tận thế, đấu trí, bảo vệ cứ điểm và sinh tồn khắc nghiệt.',
+    imageUrl: TRUONG_DICH_PORTRAIT_SRC,
+    auraColor: 'indigo-black',
+    firstMessage: {
+      locationContext:
+        'Góc hành lang đá lạnh giá của Học Viện Ma Pháp Huyền Nguyệt, nơi hơi sương băng kết tụ thành những mảnh tinh thể xanh dưới hào quang chàm đen.',
+      situation:
+        'Ngay khi cánh cổng khép lại, không khí chợt hạ nhiệt đột ngột; chàng trai khoác áo trắng xanh đút một tay vào túi quần, tay kia lơ lửng một bông tuyết pha lê sắc lẹm.',
+      openingAction:
+        'Trương Dịch khẽ híp mắt quan sát từ đầu đến chân bạn, những dải băng tinh quanh cổ tay chậm rãi xoay vòng trong tư thế sẵn sàng phòng thủ.',
+      openingDialogue:
+        '“Lại có thêm người bị kéo tới đây à? Đứng yên đó đi — nói rõ ngươi là ai, đến từ đâu và có ý đồ gì. Ở thế giới nào cũng vậy, lòng tin không phải thứ cho không đâu.”',
+      interactionPrompt:
+        'Hãy giữ bình tĩnh trả lời, đề xuất trao đổi thông tin để cùng sinh tồn hoặc hỏi về tinh thể băng trên tay Trương Dịch.',
+    },
+  },
+  {
+    id: 'natra',
+    name: 'Natra',
+    title: 'Ma Đồng Nghịch Thiên · Tam Thái Tử Hỏa Tiêm Thương',
+    shortDesc:
+      'Thiếu niên tóc hai búi ngạo nghễ khoác Hỗn Thiên Lăng đỏ thẫm, tay cầm Hỏa Tiêm Thương và Càn Khôn Khuyên vàng giữa hào quang đỏ cam vàng.',
+    worldId: 'world-natra-palace',
+    worldName: 'Thiên Cung Giữa Mây Núi',
+    worldDescription:
+      'Cung điện tiên giới uy nghi ẩn hiện giữa biển mây rực nắng trên những dãy núi cao, nơi lưu truyền thần tích và lửa thiêng nghịch thiên.',
+    faction: 'Liên Minh Thiên Không Quần Đảo',
+    genres: ['Action', 'Fantasy', 'Mythology', 'Adventure', 'Supernatural'],
+    age: 'Không rõ',
+    gender: 'Nam',
+    race: 'Thực Thể Siêu Nhiên',
+    appearance:
+      'Mái tóc đen buộc hai búi gắn dải lụa đỏ bay phấp phới, ấn ký ngọn lửa đỏ rực giữa trán, đôi mắt đỏ sắc lẹm cùng nụ cười ngạo nghễ bất cần. Khoác áo gile đỏ thêu hỏa văn vàng, quần đen viền lửa đỏ, chân trần đeo vòng vàng và in ấn lửa đỏ, tay trái nắm Hỏa Tiêm Thương bùng lửa cam vàng còn Càn Khôn Khuyên rực cháy lơ lửng bên vai.',
+    personality:
+      'Ngông cuồng, bất khuất, thẳng thắn và không chịu khuất phục trước bất kỳ định kiến hay số phận nào. Bên ngoài ngang tàng khó gần nhưng bên trong rất trọng tình nghĩa và sẵn sàng bùng cháy hết mình để bảo vệ người cậu tin tưởng.',
+    biography:
+      'Mang theo Hỏa Tiêm Thương, Hỗn Thiên Lăng và Càn Khôn Khuyên rực lửa, Natra xé toạc ranh giới không gian bước thẳng xuống Quảng Trường Cổng Trời. Ánh hào quang đỏ cam vàng chói lọi sau lưng cậu như ngọn lửa nghịch thiên thiêu sáng cả bầu trời trăng tím.',
+    abilitiesAndSkills:
+      'Thương pháp Hỏa Tiêm Thương rực cháy, điều khiển Hỗn Thiên Lăng và Càn Khôn Khuyên linh hoạt, thân pháp nhanh như chớp cùng ngọn lửa tam muội uy lực kinh thiên.',
+    relationships:
+      'Chẳng nể nang lễ nghi hay cường quyền, nhưng rất hào hứng với những kẻ mạnh gan dạ hoặc người dám nhìn thẳng vào mắt cậu không hề sợ hãi.',
+    storyRole:
+      'Nhân vật thần thoại bùng nổ và cá tính — đối tác nhập vai cực cháy cho các tuyến truyện hành động nghịch thiên, đấu boss, thần thoại huyền huyễn và phiêu lưu tự do.',
+    imageUrl: NATRA_PORTRAIT_SRC,
+    auraColor: 'red-orange-yellow',
+    firstMessage: {
+      locationContext:
+        'Giữa Quảng Trường Cổng Trời rộng lớn, nơi những dải lửa đỏ cam vàng từ Càn Khôn Khuyên xoay tròn giữa đêm trăng tím.',
+      situation:
+        'Ngay khi cánh cổng khép lại, sức nóng rực rỡ lan khắp sân đá; thiếu niên tóc hai búi vươn bàn tay về phía trước với nụ cười đầy thách thức.',
+      openingAction:
+        'Natra chống nhẹ ngọn Hỏa Tiêm Thương đang bốc lửa cam vàng, dải Hỗn Thiên Lăng đỏ rực uốn lượn quanh vai rồi khẽ nhếch môi nhìn thẳng vào bạn.',
+      openingDialogue:
+        '“Hừ, lại một kẻ lạc đường nữa à? Nhìn ngươi cũng có chút khí phách đấy — có muốn xem ta cùng ngươi khuấy đảo cái trời đêm tím ngắt này một trận không?”',
+      interactionPrompt:
+        'Hãy đáp lời ngang tàng không kém, hỏi về Hỏa Tiêm Thương cùng Càn Khôn Khuyên rực lửa hoặc cùng Natra xông thẳng vào chiến trường.',
+    },
+  },
+  {
+    id: 'han-boi-thap',
+    name: 'Hàn Bối Tháp',
+    title: 'Bạch Phát Ảo Thuật Sư · Người Giữ Mặt Nạ & Tinh Cầu',
+    shortDesc:
+      'Pháp sư tóc trắng cầm mặt nạ giữa áo choàng đen tím viền vàng, những mảnh gương không gian và quả cầu thiên văn xoay lơ lửng trong hào quang trắng tím.',
+    worldId: 'world-han-boi-thap-stage',
+    worldName: 'Sân Khấu Ảo Thuật Vũ Trụ',
+    worldDescription:
+      'Sân khấu rực ánh đèn tím huyền ảo giữa muôn lá bài bay lơ lửng và tinh tú xoay tròn, nơi ranh giới giữa thực tại và ảo thuật hòa làm một.',
+    faction: 'Ám Nguyệt Mật Các',
+    genres: ['Mystery', 'Fantasy', 'Supernatural', 'Dark Fantasy', 'Magic'],
+    age: 'Không rõ',
+    gender: 'Nam',
+    race: 'Thực Thể Siêu Nhiên',
+    appearance:
+      'Mái tóc trắng ánh tím xoăn nhẹ bồng bềnh cùng đôi mắt đỏ sâu thẳm ẩn sau nụ cười đầy ẩn ý. Khoác lễ phục đen lót tím viền chỉ vàng xa hoa với dây xích, tua rua và ấn ký sao tím; một tay khẽ nâng chiếc mặt nạ trắng vàng đen, tay kia đeo găng cụt vươn mở giữa những mảnh gương phản chiếu tinh vân và vòng thiên văn lơ lửng.',
+    personality:
+      'Tao nhã, khó đoán, luôn giữ nét bình thản như thể mọi việc đều nằm trong kịch bản sân khấu của mình. Thích nói những câu nửa đùa nửa thật, giỏi quan sát tâm lý và che giấu cảm xúc thực đằng sau chiếc mặt nạ ảo thuật.',
+    biography:
+      'Bước ra từ sân khấu ảo thuật vĩnh cửu giữa muôn lá bài bay lơ lửng và ánh đèn tím rực rỡ, Hàn Bối Tháp xem cả Hắc Lãnh Nguyệt như một vở diễn lớn. Mỗi mảnh gương vỡ xoay quanh anh đều phản chiếu một mảnh không gian hay bí mật chưa từng được tiết lộ.',
+    abilitiesAndSkills:
+      'Ảo thuật không gian qua các mảnh gương tinh vân, thôi miên và đánh lạc hướng bằng lá bài, thao túng quỹ đạo thiên văn vàng tím cùng khả năng dịch chuyển ẩn thân sau màn sương sân khấu.',
+    relationships:
+      'Giữ mối liên hệ bí ẩn với Ám Nguyệt Mật Các và đặc biệt hứng thú với những lữ khách có thể nhìn xuyên qua màn kịch của mình.',
+    storyRole:
+      'Nhân vật bí ẩn, quyến rũ và trí tuệ — đối tác nhập vai lý tưởng cho các tuyến truyện ảo thuật, đấu trí, giải mã bí ẩn và sân khấu đêm huyền bí.',
+    imageUrl: HAN_BOI_THAP_PORTRAIT_SRC,
+    auraColor: 'white-purple',
+    firstMessage: {
+      locationContext:
+        'Giữa sân khấu ảo thuật ngập ánh đèn tím và những lá bài lơ lửng, nơi từng mảnh gương phản chiếu ánh trăng vỡ vụn quanh bước chân.',
+      situation:
+        'Bức màn nhung đỏ khẽ khép lại phía sau lưng bạn; trên bục đá đen, vị pháp sư tóc trắng chậm rãi xoay vòng chiếc mặt nạ giữa làn ánh sáng trắng tím.',
+      openingAction:
+        'Hàn Bối Tháp hạ chiếc mặt nạ xuống ngang má, khẽ nghiêng đầu mỉm cười đầy ẩn ý rồi vươn bàn tay phải mở rộng như mời bạn bước vào vở diễn.',
+      openingDialogue:
+        '“Chào mừng tới hàng ghế đầu tiên, vị khách quý. Màn diễn đêm nay mới bắt đầu thôi — nói tôi nghe xem, bạn muốn thấy sự thật đằng sau chiếc mặt nạ, hay muốn trở thành nhân vật chính trên sân khấu này?”',
+      interactionPrompt:
+        'Hãy hỏi về chiếc mặt nạ và những mảnh gương tinh vân quanh Hàn Bối Tháp, chấp nhận lời mời lên sân khấu hoặc thử đoán lá bài ẩn trong tay anh ấy.',
     },
   },
 ];
@@ -594,10 +883,10 @@ export const WORLD_REGIONS: WorldRegion[] = [
   },
   {
     id: 'quang-truong-cong-troi',
-    name: 'Quảng Trường Cổng Trời & Thánh Trì',
-    atmosphere: 'Cổ xưa · Ánh sáng pháp trận · Ranh giới tiếp đón',
+    name: 'Làng Lá, Thế giới Ninja',
+    atmosphere: 'Yên bình · Tượng đá Hokage · Hỏa Chí bất diệt',
     description:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
+      'Ngôi làng shinobi trù phú ẩn mình giữa rừng cây xanh dưới vách đá khắc gương mặt các đời Hokage, nơi tinh thần Hỏa Chí được truyền nối qua bao thế hệ.',
   },
   {
     id: 'hoc-vien-huyen-nguyet',
@@ -823,6 +1112,146 @@ export const ROLEPLAY_GUIDE: RoleplayGuideData = {
 
 export const INITIAL_WORLDS: WorldItem[] = [
   {
+    id: 'world-koro-kunugigaoka',
+    name: 'Trường Kunugigaoka, Lớp 3-E',
+    atmosphere: 'Thanh xuân · Nắng ấm · Lớp học trên núi',
+    rulerOrGuardian: 'Koro-sensei',
+    description:
+      'Sân trường cũ nằm yên trên ngọn núi xanh phía sau trường Kunugigaoka, nơi lớp 3-E học tập và rèn luyện dưới sự dẫn dắt của Koro-sensei.',
+    laws: 'Mọi học sinh lớp 3-E đều được tôn trọng, lắng nghe và hướng dẫn phát huy điểm mạnh riêng.',
+    imageUrl: KORO_SCHOOLYARD_BACKDROP_SRC,
+  },
+  {
+    id: 'world-slender-forest',
+    name: 'Khu Rừng Sương Mù',
+    atmosphere: 'U ám · Tĩnh lặng · Ánh trăng lạnh',
+    rulerOrGuardian: 'Bóng Hình Vô Diện',
+    description:
+      'Khu rừng cổ thụ chìm trong sương mù lạnh lẽo dưới ánh trăng nhợt nhạt, nơi mọi thanh âm đều tắt lặng khi bóng hình không gương mặt xuất hiện.',
+    laws: 'Không ngoảnh đầu nhìn lại khi màn sương dày bỗng dưng im bặt và ánh trăng khuất sau tán lá.',
+    imageUrl: SLENDERMAN_FOREST_BACKDROP_SRC,
+  },
+  {
+    id: 'world-natsu-magnolia',
+    name: 'Thị Trấn Magnolia, Thế giới Pháp Sư',
+    atmosphere: 'Rực rỡ · Nhiệt huyết · Tình đồng đội',
+    rulerOrGuardian: 'Hội Fairy Tail',
+    description:
+      'Thị trấn nhộn nhịp dưới chân lâu đài mây nơi hội pháp sư Fairy Tail quy tụ, luôn sôi động bởi phép thuật và tình đồng đội.',
+    laws: 'Luôn bảo vệ đồng đội và giữ vững niềm tin trước mọi thế lực bóng tối.',
+    imageUrl: NATSU_FAIRYTAIL_BACKDROP_SRC,
+  },
+  {
+    id: 'world-cong-troi',
+    name: 'Làng Lá, Thế giới Ninja',
+    atmosphere: 'Yên bình · Tượng đá Hokage · Hỏa Chí bất diệt',
+    rulerOrGuardian: 'Hokage Làng Lá',
+    description:
+      'Ngôi làng shinobi trù phú ẩn mình giữa rừng cây xanh dưới vách đá khắc gương mặt các đời Hokage, nơi tinh thần Hỏa Chí được truyền nối qua bao thế hệ.',
+    laws: 'Mọi nhẫn giả bước vào Làng Lá đều phải tôn trọng Hỏa Chí và bảo vệ sự bình yên của dân làng.',
+    imageUrl: NARUTO_KONOHA_BACKDROP_SRC,
+  },
+  {
+    id: 'world-gojo-shrine',
+    name: 'Đền Cổ Hoa Anh Đào, Thế giới Chú Thuật',
+    atmosphere: 'Thanh tĩnh · Hoa anh đào · Chú lực vô hạn',
+    rulerOrGuardian: 'Gojo Satoru',
+    description:
+      'Ngôi đền cổ kính nép dưới tán hoa anh đào rơi lất phất, tỏa ra luồng khí tức tĩnh lặng nhưng ẩn chứa kết giới chú thuật tối cường.',
+    laws: 'Chỉ những người được phép hoặc mang chú lực ổn định mới có thể bước qua cổng đền.',
+    imageUrl: GOJO_SHRINE_BACKDROP_SRC,
+  },
+  {
+    id: 'world-harry-hogwarts',
+    name: 'Đại Sảnh Hogwarts, Thế giới Phù Thủy',
+    atmosphere: 'Huyền diệu · Ánh nến lơ lửng · Gothic cổ kính',
+    rulerOrGuardian: 'Hội Đồng Hogwarts',
+    description:
+      'Đại sảnh Gothic huyền diệu rực sáng hàng trăm ngọn nến lơ lửng dưới vòm trời đầy sao, nơi các phù thủy trẻ hội tụ và học tập phép thuật.',
+    laws: 'Tôn trọng kỷ luật nhà trường và sử dụng phép thuật đúng đắn vì lẽ phải.',
+    imageUrl: HARRY_POTTER_HALL_BACKDROP_SRC,
+  },
+  {
+    id: 'world-haruka-furin',
+    name: 'Trường Furin, Con Đường Hoa Anh Đào',
+    atmosphere: 'Trong lành · Sôi nổi · Hoa anh đào rực rỡ',
+    rulerOrGuardian: 'Đội Bảo Vệ Furin',
+    description:
+      'Con đường rợp bóng hoa anh đào dẫn thẳng lên ngôi trường Furin dưới bầu trời xanh trong, nơi những thiếu niên bảo vệ thị trấn.',
+    laws: 'Dùng nắm đấm để bảo vệ người yếu thế và giữ gìn bình yên cho khu phố.',
+    imageUrl: HARUKA_SAKURA_SCHOOL_BACKDROP_SRC,
+  },
+  {
+    id: 'world-tanjiro-village',
+    name: 'Làng Núi Nhật Bản, Thế giới Săn Quỷ',
+    atmosphere: 'Thanh bình · Nắng mai · Rừng lá phong đỏ',
+    rulerOrGuardian: 'Đoàn Diệt Quỷ',
+    description:
+      'Ngôi làng núi thanh bình dưới nắng mai với cổng torii đỏ và rừng lá phong rực rỡ, nơi tiếng thác nước vang vọng giữa sườn non.',
+    laws: 'Giữ gìn ánh sáng ban mai và bảo vệ con người khỏi mối đe dọa trong màn đêm.',
+    imageUrl: TANJIRO_VILLAGE_BACKDROP_SRC,
+  },
+  {
+    id: 'world-quan-town',
+    name: 'Phố Cổ Bên Sông Dưới Trăng Rằm',
+    atmosphere: 'Hào hoa · Ánh đèn lồng · Đêm trăng thanh',
+    rulerOrGuardian: 'Quân Thường Tiếu',
+    description:
+      'Khu phố cổ lung linh ánh đèn lồng soi bóng xuống mặt sông yên ả dưới vầng trăng rằm sáng vằng vặc và tán hoa trắng bay nhẹ.',
+    laws: 'Khách vào phố cổ phải giữ phong thái ung dung, trọng nghĩa khí và công bằng.',
+    imageUrl: QUAN_THUONG_TIEU_TOWN_BACKDROP_SRC,
+  },
+  {
+    id: 'world-diep-kieu-sect',
+    name: 'Thiên Môn Vân Hải Cổ Tự',
+    atmosphere: 'Tiên cảnh · Biển mây · Cổ tự trang nghiêm',
+    rulerOrGuardian: 'Diệp Kiều',
+    description:
+      'Cổ tự nguy nga vươn mình giữa biển mây cuồn cuộn trên đỉnh núi tiên cảnh, nơi các tu sĩ luyện kiếm và lĩnh ngộ thiên đạo.',
+    laws: 'Tâm tĩnh như mây trời, lấy kiếm đạo hộ thân và không khinh xuất phá vỡ thanh quy.',
+    imageUrl: DIEP_KIEU_SECT_BACKDROP_SRC,
+  },
+  {
+    id: 'world-iruma-babyls',
+    name: 'Học Viện Ác Ma Babyls',
+    atmosphere: 'Huyền bí · Trăng tím · Học viện Ma Giới',
+    rulerOrGuardian: 'Hội Học Sinh Babyls',
+    description:
+      'Ngôi học viện đồ sộ của Ma Giới sừng sững dưới vầng trăng tím huyền ảo, nơi những ác ma trẻ tuổi rèn luyện ma lực và thứ bậc.',
+    laws: 'Mọi học viên phấn đấu nâng cao thứ bậc bằng thực lực và sự gắn kết đồng đội.',
+    imageUrl: IRUMA_BABYL_BACKDROP_SRC,
+  },
+  {
+    id: 'world-truong-dich-ice',
+    name: 'Thành Phố Băng Giá, Toàn Cầu Băng Phong',
+    atmosphere: 'Băng giá · Bão tuyết · Sinh tồn lạnh lẽo',
+    rulerOrGuardian: 'Trương Dịch',
+    description:
+      'Đô thị hiện đại bị chôn vùi trong băng tuyết trắng xóa và cơn bão lạnh âm độ bất tận, nơi kẻ thức tỉnh nắm giữ nguồn sống hiếm hoi.',
+    laws: 'Kẻ có sự chuẩn bị và tỉnh táo mới có thể đứng vững giữa kỷ băng hà.',
+    imageUrl: TRUONG_DICH_FROZEN_BACKDROP_SRC,
+  },
+  {
+    id: 'world-natra-palace',
+    name: 'Thiên Cung Giữa Mây Núi',
+    atmosphere: 'Hùng vĩ · Rực nắng · Tiên giới uy nghi',
+    rulerOrGuardian: 'Natra',
+    description:
+      'Cung điện tiên giới uy nghi ẩn hiện giữa biển mây rực nắng trên những dãy núi cao, nơi lưu truyền thần tích và lửa thiêng nghịch thiên.',
+    laws: 'Mệnh do ta định, không cúi đầu trước bất công dù giữa chốn thiên cung.',
+    imageUrl: NATRA_PALACE_BACKDROP_SRC,
+  },
+  {
+    id: 'world-han-boi-thap-stage',
+    name: 'Sân Khấu Ảo Thuật Vũ Trụ',
+    atmosphere: 'Mộng ảo · Ánh đèn tím · Muôn lá bài bay',
+    rulerOrGuardian: 'Hàn Bối Tháp',
+    description:
+      'Sân khấu rực ánh đèn tím huyền ảo giữa muôn lá bài bay lơ lửng và tinh tú xoay tròn, nơi ranh giới giữa thực tại và ảo thuật hòa làm một.',
+    laws: 'Đừng tin vào điều mắt thấy khi tấm màn sân khấu chưa khép lại.',
+    imageUrl: HAN_BOI_THAP_STAGE_BACKDROP_SRC,
+  },
+  {
     id: 'world-phao-dai',
     name: 'Pháo Đài Trăng Tím',
     atmosphere: 'Uy nghiêm · Tĩnh lặng · Trung tâm quyền lực',
@@ -831,16 +1260,6 @@ export const INITIAL_WORLDS: WorldItem[] = [
       'Tòa thành trì đá đen sừng sững với hàng trăm ngọn tháp nhọn vươn lên dưới mặt trăng tím khổng lồ, nơi đặt ngai vàng tối cao.',
     laws: 'Mọi lời thề nói ra trong đại điện đều chịu ràng buộc bởi Giao Ước Cổ Ngữ.',
     imageUrl: CITADEL_BACKDROP_SRC,
-  },
-  {
-    id: 'world-cong-troi',
-    name: 'Quảng Trường Cổng Trời & Thánh Trì',
-    atmosphere: 'Cổ xưa · Ánh sáng pháp trận · Ranh giới tiếp đón',
-    rulerOrGuardian: 'Tử Vi Tinh Sứ',
-    description:
-      'Sân đá rộng phản chiếu ánh trăng với vòng tròn pháp trận lớn khắc chìm dưới mặt đất, dẫn thẳng lên bậc thềm dài tiến vào điện chính.',
-    laws: 'Lữ khách bước qua cổng phải trải qua soi chiếu Dấu Ấn Linh Hồn từ Đèn Pha Lê Tinh Tú.',
-    imageUrl: WORLD_SANCTUARY_SRC,
   },
   {
     id: 'world-hoc-vien',
@@ -981,10 +1400,10 @@ export const INITIAL_GALLERY_ENTRIES: GalleryEntry[] = [
   {
     id: 'gal-world-2',
     category: 'world',
-    title: 'Thánh Trì Sao Đêm & Quảng Trường Cổ',
-    subtitle: 'Quảng Trường Cổng Trời · Nơi tiếp đón lữ khách',
-    description: 'Mặt nước phản chiếu bầu trời sao tím cùng hàng cột đá cổ chạy thẳng vào thánh điện.',
-    imageUrl: WORLD_SANCTUARY_SRC,
+    title: 'Làng Lá, Thế giới Ninja',
+    subtitle: 'Làng Lá Konoha · Dưới tượng đá các Hokage',
+    description: 'Quang cảnh ngôi làng nhẫn giả rực rỡ dưới nắng ấm cùng vách đá khắc gương mặt các đời Hokage.',
+    imageUrl: NARUTO_KONOHA_BACKDROP_SRC,
   },
   {
     id: 'gal-world-3',

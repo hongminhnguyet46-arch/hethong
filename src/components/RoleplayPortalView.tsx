@@ -11,21 +11,16 @@ import {
   Trash2,
 } from 'lucide-react';
 import { CharacterEditorModal } from './CharacterEditorModal';
-import { WorldCharacterDetailView } from './WorldCharacterDetailView';
 import {
+  CHARACTER_BACKDROP_MAP,
   MAGIC_GATE_FRAME_SRC,
   ROLEPLAY_COSMIC_BACKDROP_SRC,
 } from '../data/worldData';
 import { playClickChime, playGateOpen } from '../utils/sound';
 import type {
   FactionItem,
-  GalleryEntry,
-  LocationItem,
   RaceItem,
-  RelationshipItem,
   RoleplayCharacter,
-  UserCharacter,
-  UserRoleplayTurn,
   WorldItem,
 } from '../types/system';
 
@@ -35,16 +30,10 @@ interface RoleplayPortalViewProps {
   worlds: WorldItem[];
   factions: FactionItem[];
   races: RaceItem[];
-  locations: LocationItem[];
-  relationships: RelationshipItem[];
-  userCharacters: UserCharacter[];
-  turnsByChar: Record<string, UserRoleplayTurn[]>;
   onSelectCharacter: (id: string) => void;
   onSaveSharedCharacter: (char: RoleplayCharacter, ensureWorld?: WorldItem) => void;
   onDeleteCharacter: (id: string) => void;
-  onAddTurn: (charId: string, turn: UserRoleplayTurn) => void;
-  onOpenInChar: (charId: string) => void;
-  onSaveMemory: (entry: GalleryEntry) => void;
+  onEnterWorld: (charId: string) => void;
   onFlashNotice: (msg: string) => void;
 }
 
@@ -54,22 +43,15 @@ export function RoleplayPortalView({
   worlds,
   factions,
   races,
-  locations,
-  relationships,
-  userCharacters,
-  turnsByChar,
   onSelectCharacter,
   onSaveSharedCharacter,
   onDeleteCharacter,
-  onAddTurn,
-  onOpenInChar,
-  onSaveMemory,
+  onEnterWorld,
   onFlashNotice,
 }: RoleplayPortalViewProps) {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [portalTransitioning, setPortalTransitioning] = useState(false);
-  const [enteredWorld, setEnteredWorld] = useState(false);
   const [editorMode, setEditorMode] = useState<'create' | 'edit' | null>(null);
   const [editingCharacter, setEditingCharacter] = useState<RoleplayCharacter | undefined>(
     undefined
@@ -93,7 +75,10 @@ export function RoleplayPortalView({
     | 'green-red'
     | 'white-blue'
     | 'brown-red'
-    | 'blue' =
+    | 'blue'
+    | 'indigo-black'
+    | 'red-orange-yellow'
+    | 'white-purple' =
     (activeCharacter?.auraColor as string) !== 'green-white' &&
     (activeCharacter?.auraColor as string) !== 'black-gold' &&
     activeCharacter?.auraColor
@@ -118,7 +103,13 @@ export function RoleplayPortalView({
                         ? 'brown-red'
                         : activeCharacter?.id === 'iruma-suzuki'
                           ? 'blue'
-                          : 'gold';
+                          : activeCharacter?.id === 'truong-dich'
+                            ? 'indigo-black'
+                            : activeCharacter?.id === 'natra'
+                              ? 'red-orange-yellow'
+                              : activeCharacter?.id === 'han-boi-thap'
+                                ? 'white-purple'
+                                : 'gold';
 
   const matchedWorld = useMemo(() => {
     if (!activeCharacter) return worlds[0];
@@ -156,8 +147,7 @@ export function RoleplayPortalView({
     setPortalTransitioning(true);
     window.setTimeout(() => {
       setPortalTransitioning(false);
-      setEnteredWorld(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      onEnterWorld(activeCharacter.id);
     }, 2250);
   };
 
@@ -172,54 +162,6 @@ export function RoleplayPortalView({
     setEditingCharacter(char);
     setEditorMode('edit');
   };
-
-  /* ------------------------------------------------------------------------ */
-  /* ENTERED WORLD ROLEPLAY SCENE (Unified with CHAR Detail View)              */
-  /* ------------------------------------------------------------------------ */
-  if (enteredWorld && activeCharacter) {
-    return (
-      <>
-        <WorldCharacterDetailView
-          character={activeCharacter}
-          worlds={worlds}
-          factions={factions}
-          races={races}
-          locations={locations}
-          relationships={relationships}
-          userCharacters={userCharacters}
-          turns={turnsByChar[activeCharacter.id] || []}
-          backLabel="Quay lại Cổng Thế Giới"
-          onBack={() => setEnteredWorld(false)}
-          onEditCharacter={() => openEditForm(activeCharacter)}
-          secondaryActionLabel="Mở trong CHAR"
-          onSecondaryAction={() => onOpenInChar(activeCharacter.id)}
-          onAddTurn={onAddTurn}
-          onSaveMemory={onSaveMemory}
-          onFlashNotice={onFlashNotice}
-        />
-
-        {editorMode && (
-          <CharacterEditorModal
-            mode={editorMode}
-            initialCharacter={editingCharacter}
-            worlds={worlds}
-            factions={factions}
-            races={races}
-            onClose={() => setEditorMode(null)}
-            onSave={(savedChar, ensureWorld) => {
-              onSaveSharedCharacter(savedChar, ensureWorld);
-              onSelectCharacter(savedChar.id);
-              setEditorMode(null);
-              onFlashNotice(
-                `Đã lưu "${savedChar.name}" và đồng bộ trực tiếp với CHAR & Gallery.`
-              );
-            }}
-            onErrorNotice={onFlashNotice}
-          />
-        )}
-      </>
-    );
-  }
 
   /* ------------------------------------------------------------------------ */
   /* 01. ROLEPLAY — CỔNG ĐA THẾ GIỚI & NHÂN VẬT ĐỨNG SAU CỔNG                 */
@@ -276,11 +218,44 @@ export function RoleplayPortalView({
                                 ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(176, 114, 76, 0.96) 0%, rgba(142, 82, 52, 0.9) 34%, rgba(112, 60, 38, 0.82) 52%, rgba(188, 36, 46, 0.66) 68%, rgba(128, 18, 28, 0.36) 78%, transparent 88%)'
                                 : auraTone === 'blue'
                                   ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(147, 197, 253, 0.94) 0%, rgba(59, 130, 246, 0.86) 32%, rgba(29, 78, 216, 0.62) 58%, rgba(30, 58, 138, 0.34) 76%, transparent 86%)'
-                                  : 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(254, 240, 138, 0.94) 0%, rgba(251, 191, 36, 0.62) 35%, rgba(245, 158, 11, 0.32) 60%, transparent 82%)',
+                                  : auraTone === 'indigo-black'
+                                    ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(79, 70, 229, 0.94) 0%, rgba(49, 46, 129, 0.88) 30%, rgba(15, 16, 42, 0.94) 56%, rgba(4, 5, 14, 0.72) 74%, transparent 86%)'
+                                    : auraTone === 'red-orange-yellow'
+                                      ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(220, 38, 38, 0.94) 0%, rgba(234, 88, 12, 0.86) 34%, rgba(251, 146, 60, 0.78) 54%, rgba(250, 204, 21, 0.66) 70%, rgba(254, 240, 138, 0.36) 80%, transparent 90%)'
+                                      : auraTone === 'white-purple'
+                                        ? 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(233, 213, 255, 0.88) 28%, rgba(168, 85, 247, 0.74) 56%, rgba(107, 33, 168, 0.46) 76%, transparent 88%)'
+                                        : 'radial-gradient(ellipse 46% 50% at 50% 48%, rgba(254, 240, 138, 0.94) 0%, rgba(251, 191, 36, 0.62) 35%, rgba(245, 158, 11, 0.32) 60%, transparent 82%)',
             filter: 'blur(30px)',
-            opacity: 1,
+            opacity: 0.7,
           }}
         />
+
+        {/* 2A. Character Scenic Backdrop Clipped to Rounded Arch Frame Inside Gate 02 */}
+        {activeCharacter && CHARACTER_BACKDROP_MAP[activeCharacter.id] && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute z-[2] overflow-hidden"
+            style={{
+              left: '38.8%',
+              width: '22.4%',
+              top: '18.6%',
+              height: '67.4%',
+              borderRadius: '50% 50% 0 0 / 34% 34% 0 0',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+            }}
+          >
+            <img
+              key={`scenery-${activeCharacter.id}`}
+              src={CHARACTER_BACKDROP_MAP[activeCharacter.id].src}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="animate-world-enter h-full w-full select-none object-cover object-center opacity-90"
+            />
+          </div>
+        )}
 
         {/* 2B. Representative Character Scaled to Fit Gate Archway (Behind Gate 02) */}
         <div
@@ -318,15 +293,15 @@ export function RoleplayPortalView({
           className="pointer-events-none relative z-10 h-full w-full select-none object-cover object-center"
         />
 
-        {/* Left & Right Arrow Navigation Tightly Flanking Gate 02 */}
+        {/* Left & Right Arrow Navigation Tightly Flanking Gate 02 (Frameless) */}
         <button
           type="button"
           onClick={() => handleCycleCharacter(-1)}
           aria-label="Thế giới trước"
           style={{ left: '37.2%', top: '55%' }}
-          className="absolute z-20 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-purple-200/25 bg-[#080412]/35 text-purple-100/90 backdrop-blur-sm transition-all hover:scale-105 hover:border-purple-200/70 hover:bg-purple-900/50 hover:text-white sm:h-11 sm:w-11"
+          className="absolute z-20 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-purple-100/90 transition-all hover:scale-115 hover:text-white focus-visible:outline-none sm:h-11 sm:w-11"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-6 w-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
         </button>
 
         <button
@@ -334,9 +309,9 @@ export function RoleplayPortalView({
           onClick={() => handleCycleCharacter(1)}
           aria-label="Thế giới tiếp theo"
           style={{ left: '62.8%', top: '55%' }}
-          className="absolute z-20 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-purple-200/25 bg-[#080412]/35 text-purple-100/90 backdrop-blur-sm transition-all hover:scale-105 hover:border-purple-200/70 hover:bg-purple-900/50 hover:text-white sm:h-11 sm:w-11"
+          className="absolute z-20 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-purple-100/90 transition-all hover:scale-115 hover:text-white focus-visible:outline-none sm:h-11 sm:w-11"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-6 w-6 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
         </button>
       </div>
 
@@ -538,6 +513,63 @@ export function RoleplayPortalView({
                   }}
                 />
               </>
+            ) : auraTone === 'indigo-black' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(67, 56, 202, 0.92) 0%, rgba(49, 46, 129, 0.82) 38%, rgba(15, 16, 42, 0.88) 68%, rgba(4, 5, 14, 0.56) 84%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(129, 140, 248, 0.84) 0%, rgba(49, 46, 129, 0.62) 60%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'red-orange-yellow' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(220, 38, 38, 0.92) 0%, rgba(234, 88, 12, 0.8) 38%, rgba(250, 204, 21, 0.68) 70%, rgba(254, 240, 138, 0.3) 86%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(239, 68, 68, 0.86) 0%, rgba(249, 115, 22, 0.72) 45%, rgba(253, 224, 71, 0.56) 76%, transparent 100%)',
+                  }}
+                />
+              </>
+            ) : auraTone === 'white-purple' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full blur-lg transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.94) 0%, rgba(233, 213, 255, 0.82) 34%, rgba(168, 85, 247, 0.72) 66%, rgba(107, 33, 168, 0.38) 84%, transparent 100%)',
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-full blur-md transition-all duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(192, 132, 252, 0.64) 60%, transparent 100%)',
+                  }}
+                />
+              </>
             ) : (
               <>
                 <span
@@ -573,7 +605,13 @@ export function RoleplayPortalView({
                                     ? 'drop-shadow-[0_0_8px_rgba(212,54,62,0.95)]'
                                     : auraTone === 'blue'
                                       ? 'drop-shadow-[0_0_8px_rgba(96,165,250,0.95)]'
-                                      : 'drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]'
+                                      : auraTone === 'indigo-black'
+                                        ? 'drop-shadow-[0_0_8px_rgba(129,140,248,0.95)]'
+                                        : auraTone === 'red-orange-yellow'
+                                          ? 'drop-shadow-[0_0_8px_rgba(250,204,21,0.95)]'
+                                          : auraTone === 'white-purple'
+                                            ? 'drop-shadow-[0_0_8px_rgba(192,132,252,0.95)]'
+                                            : 'drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]'
                 }`}
               />
               <span>BƯỚC VÀO THẾ GIỚI</span>
@@ -642,6 +680,7 @@ export function RoleplayPortalView({
             {filteredCharacters.map((char) => {
               const isSelected = char.id === activeCharacter?.id;
               const confirmingDelete = deleteConfirmId === char.id;
+              const backdrop = CHARACTER_BACKDROP_MAP[char.id];
 
               return (
                 <div
@@ -660,16 +699,39 @@ export function RoleplayPortalView({
                     }}
                     className="flex w-full items-center gap-2.5 text-left"
                   >
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-purple-200/25 bg-[#05020c]">
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-purple-200/25 bg-[#05020c]">
+                      {backdrop && (
+                        <>
+                          <img
+                            src={backdrop.src}
+                            alt=""
+                            aria-hidden="true"
+                            referrerPolicy="no-referrer"
+                            className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                              background: backdrop.glowGradient,
+                              opacity: backdrop.cardGlowOpacity,
+                            }}
+                          />
+                        </>
+                      )}
                       {char.imageUrl ? (
                         <img
                           src={char.imageUrl}
                           alt={char.name}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-top"
+                          className={
+                            backdrop
+                              ? 'relative z-10 h-full w-full object-contain object-bottom pt-0.5'
+                              : 'h-full w-full object-cover object-top'
+                          }
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-purple-300/70">
+                        <div className="relative z-10 flex h-full w-full items-center justify-center text-xs text-purple-300/70">
                           ✦
                         </div>
                       )}

@@ -13,18 +13,16 @@ import {
   X,
 } from 'lucide-react';
 import { CharacterEditorModal } from './CharacterEditorModal';
-import { WorldCharacterDetailView } from './WorldCharacterDetailView';
+import { countTotalDossierProgress } from '../data/dossierSchema';
+import { CHARACTER_BACKDROP_MAP } from '../data/worldData';
 import { readFileAsDataUrl } from '../utils/characterStore';
 import { playClickChime } from '../utils/sound';
 import type {
   FactionItem,
-  GalleryEntry,
   LocationItem,
   RaceItem,
   RelationshipItem,
   RoleplayCharacter,
-  UserCharacter,
-  UserRoleplayTurn,
   WorldItem,
 } from '../types/system';
 
@@ -43,10 +41,6 @@ interface CharVaultViewProps {
   races: RaceItem[];
   locations: LocationItem[];
   relationships: RelationshipItem[];
-  userCharacters: UserCharacter[];
-  turnsByChar: Record<string, UserRoleplayTurn[]>;
-  initialSelectedCharId?: string | null;
-  onClearInitialChar?: () => void;
   onSaveCharacters: (next: RoleplayCharacter[]) => void;
   onSaveSharedCharacter: (char: RoleplayCharacter, ensureWorld?: WorldItem) => void;
   onSaveWorlds: (next: WorldItem[]) => void;
@@ -54,9 +48,7 @@ interface CharVaultViewProps {
   onSaveRaces: (next: RaceItem[]) => void;
   onSaveLocations: (next: LocationItem[]) => void;
   onSaveRelationships: (next: RelationshipItem[]) => void;
-  onSelectCharacterInPortal: (charId: string) => void;
-  onAddTurn: (charId: string, turn: UserRoleplayTurn) => void;
-  onSaveMemory: (entry: GalleryEntry) => void;
+  onOpenCharacterDetail: (charId: string) => void;
   onFlashNotice: (msg: string) => void;
 }
 
@@ -76,10 +68,6 @@ export function CharVaultView({
   races,
   locations,
   relationships,
-  userCharacters,
-  turnsByChar,
-  initialSelectedCharId,
-  onClearInitialChar,
   onSaveCharacters,
   onSaveSharedCharacter,
   onSaveWorlds,
@@ -87,29 +75,20 @@ export function CharVaultView({
   onSaveRaces,
   onSaveLocations,
   onSaveRelationships,
-  onSelectCharacterInPortal,
-  onAddTurn,
-  onSaveMemory,
+  onOpenCharacterDetail,
   onFlashNotice,
 }: CharVaultViewProps) {
   const [category, setCategory] = useState<CharCategory>('characters');
   const [search, setSearch] = useState('');
-  const [selectedCharId, setSelectedCharId] = useState<string | null>(
-    initialSelectedCharId || null
-  );
+  const [genderFilter, setGenderFilter] = useState('all');
+  const [worldFilter, setWorldFilter] = useState('all');
+  const [raceFilter, setRaceFilter] = useState('all');
+  const [factionFilter, setFactionFilter] = useState('all');
   const [charEditorMode, setCharEditorMode] = useState<'create' | 'edit' | null>(null);
   const [editingCharRecord, setEditingCharRecord] = useState<
     RoleplayCharacter | undefined
   >(undefined);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (initialSelectedCharId) {
-      setCategory('characters');
-      setSelectedCharId(initialSelectedCharId);
-      onClearInitialChar?.();
-    }
-  }, [initialSelectedCharId, onClearInitialChar]);
 
   // Generic modal form state across categories
   const [modalOpen, setModalOpen] = useState(false);
@@ -122,10 +101,54 @@ export function CharVaultView({
   const [imageField, setImageField] = useState<string>('');
 
   const q = search.trim().toLowerCase();
+  const genderOptions = useMemo(
+    () => Array.from(new Set(characters.map((c) => c.gender).filter(Boolean))),
+    [characters]
+  );
+  const worldOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(characters.map((c) => c.worldName || '').filter(Boolean))
+      ),
+    [characters]
+  );
+  const raceOptions = useMemo(
+    () => Array.from(new Set(characters.map((c) => c.race).filter(Boolean))),
+    [characters]
+  );
+  const factionOptions = useMemo(
+    () => Array.from(new Set(characters.map((c) => c.faction).filter(Boolean))),
+    [characters]
+  );
+  const hasActiveFilters =
+    genderFilter !== 'all' ||
+    worldFilter !== 'all' ||
+    raceFilter !== 'all' ||
+    factionFilter !== 'all';
 
-  const selectedCharacter = useMemo(
-    () => characters.find((c) => c.id === selectedCharId) || null,
-    [characters, selectedCharId]
+  const filteredCharacters = useMemo(
+    () =>
+      characters.filter((c) => {
+        const matchesQuery =
+          !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.faction.toLowerCase().includes(q) ||
+          c.race.toLowerCase().includes(q) ||
+          (c.worldName || '').toLowerCase().includes(q) ||
+          (c.title || '').toLowerCase().includes(q);
+        const matchesGender = genderFilter === 'all' || c.gender === genderFilter;
+        const matchesWorld = worldFilter === 'all' || (c.worldName || '') === worldFilter;
+        const matchesRace = raceFilter === 'all' || c.race === raceFilter;
+        const matchesFaction = factionFilter === 'all' || c.faction === factionFilter;
+        return (
+          matchesQuery &&
+          matchesGender &&
+          matchesWorld &&
+          matchesRace &&
+          matchesFaction
+        );
+      }),
+    [characters, q, genderFilter, worldFilter, raceFilter, factionFilter]
   );
 
   const openModalForCreate = () => {
@@ -351,57 +374,6 @@ export function CharVaultView({
   };
 
   /* ------------------------------------------------------------------------ */
-  /* CHARACTER DETAIL DOSSIER VIEW (Identical to ROLEPLAY World Entry View)   */
-  /* ------------------------------------------------------------------------ */
-  if (selectedCharacter) {
-    return (
-      <>
-        <WorldCharacterDetailView
-          character={selectedCharacter}
-          worlds={worlds}
-          factions={factions}
-          races={races}
-          locations={locations}
-          relationships={relationships}
-          userCharacters={userCharacters}
-          turns={turnsByChar[selectedCharacter.id] || []}
-          backLabel="Quay lại Kho Dữ Liệu CHAR"
-          onBack={() => setSelectedCharId(null)}
-          onEditCharacter={() => {
-            playClickChime();
-            setEditingCharRecord(selectedCharacter);
-            setCharEditorMode('edit');
-          }}
-          secondaryActionLabel="Đưa ra Cổng ROLEPLAY"
-          onSecondaryAction={() => onSelectCharacterInPortal(selectedCharacter.id)}
-          useSparkleOnSecondary
-          onAddTurn={onAddTurn}
-          onSaveMemory={onSaveMemory}
-          onFlashNotice={onFlashNotice}
-          wrapperClassName="animate-panel-rise mt-4 space-y-6"
-        />
-
-        {charEditorMode && (
-          <CharacterEditorModal
-            mode={charEditorMode}
-            initialCharacter={editingCharRecord}
-            worlds={worlds}
-            factions={factions}
-            races={races}
-            onClose={() => setCharEditorMode(null)}
-            onSave={(savedChar, ensureWorld) => {
-              onSaveSharedCharacter(savedChar, ensureWorld);
-              setCharEditorMode(null);
-              onFlashNotice(`Đã lưu "${savedChar.name}" và đồng bộ với Cổng ROLEPLAY.`);
-            }}
-            onErrorNotice={onFlashNotice}
-          />
-        )}
-      </>
-    );
-  }
-
-  /* ------------------------------------------------------------------------ */
   /* MAIN CHAR VAULT VIEW                                                     */
   /* ------------------------------------------------------------------------ */
   return (
@@ -469,46 +441,146 @@ export function CharVaultView({
         </div>
       </div>
 
-      {/* 1. CHARACTERS GRID */}
+      {/* 1. CHARACTERS FILTER BAR & GRID */}
       {category === 'characters' && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {characters
-            .filter(
-              (c) =>
-                !q ||
-                c.name.toLowerCase().includes(q) ||
-                c.faction.toLowerCase().includes(q) ||
-                (c.worldName || '').toLowerCase().includes(q)
-            )
-            .map((char) => {
-              const delKey = `char-${char.id}`;
-              return (
-                <article
-                  key={char.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-purple-200/20 bg-[#090415]/85 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-purple-300/55"
-                >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={genderFilter}
+              onChange={(e) => setGenderFilter(e.target.value)}
+              aria-label="Lọc theo giới tính"
+              className="rounded-lg border border-purple-200/20 bg-[#080412]/85 px-3 py-2 text-xs text-purple-100 focus:border-purple-300 focus:outline-none"
+            >
+              <option value="all">Giới tính: Tất cả</option>
+              {genderOptions.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={worldFilter}
+              onChange={(e) => setWorldFilter(e.target.value)}
+              aria-label="Lọc theo thế giới"
+              className="max-w-[210px] rounded-lg border border-purple-200/20 bg-[#080412]/85 px-3 py-2 text-xs text-purple-100 focus:border-purple-300 focus:outline-none"
+            >
+              <option value="all">Thế giới: Tất cả</option>
+              {worldOptions.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={raceFilter}
+              onChange={(e) => setRaceFilter(e.target.value)}
+              aria-label="Lọc theo chủng tộc"
+              className="rounded-lg border border-purple-200/20 bg-[#080412]/85 px-3 py-2 text-xs text-purple-100 focus:border-purple-300 focus:outline-none"
+            >
+              <option value="all">Chủng tộc: Tất cả</option>
+              {raceOptions.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={factionFilter}
+              onChange={(e) => setFactionFilter(e.target.value)}
+              aria-label="Lọc theo nhóm hoặc phe phái"
+              className="max-w-[210px] rounded-lg border border-purple-200/20 bg-[#080412]/85 px-3 py-2 text-xs text-purple-100 focus:border-purple-300 focus:outline-none"
+            >
+              <option value="all">Phe phái: Tất cả</option>
+              {factionOptions.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGenderFilter('all');
+                  setWorldFilter('all');
+                  setRaceFilter('all');
+                  setFactionFilter('all');
+                }}
+                className="px-2 py-1.5 text-xs text-purple-200/90 underline-offset-4 hover:text-white hover:underline"
+              >
+                Xóa bộ lọc
+              </button>
+            )}
+
+            <span className="font-mono-tabular ml-auto text-xs text-[#a596c7]">
+              {filteredCharacters.length}/{characters.length} nhân vật
+            </span>
+          </div>
+
+          {filteredCharacters.length === 0 ? (
+            <div className="rounded-2xl border border-purple-200/15 bg-[#090415]/80 px-6 py-12 text-center text-sm text-[#bfb2da]">
+              Không tìm thấy nhân vật phù hợp với bộ lọc hiện tại.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredCharacters.map((char) => {
+                const delKey = `char-${char.id}`;
+                const backdrop = CHARACTER_BACKDROP_MAP[char.id];
+                const progress = countTotalDossierProgress(char);
+                return (
+                  <article
+                    key={char.id}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-purple-200/20 bg-[#090415]/85 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-purple-300/55"
+                  >
                   <button
                     type="button"
                     onClick={() => {
                       playClickChime();
-                      setSelectedCharId(char.id);
+                      onOpenCharacterDetail(char.id);
                     }}
                     className="relative aspect-[3/4] w-full overflow-hidden bg-[#05020c] text-left"
                   >
+                    {backdrop && (
+                      <>
+                        <img
+                          src={backdrop.src}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          className="absolute inset-0 h-full w-full origin-bottom scale-[1.20] object-cover object-center opacity-90 transition-transform duration-500 group-hover:scale-[1.25]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background: backdrop.glowGradient,
+                            opacity: backdrop.cardGlowOpacity,
+                          }}
+                        />
+                      </>
+                    )}
                     {char.imageUrl ? (
                       <img
                         src={char.imageUrl}
                         alt={char.name}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        className={
+                          backdrop
+                            ? 'relative z-10 h-full w-full object-contain object-bottom pt-2 transition-transform duration-500 group-hover:scale-105'
+                            : 'h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105'
+                        }
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-purple-200/60">
+                      <div className="relative z-10 flex h-full items-center justify-center text-xs text-purple-200/60">
                         Chưa có ảnh
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#090415] via-transparent to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-4">
+                    <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#090415] via-transparent to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 z-30 p-4">
                       <p className="text-[11px] font-medium text-purple-200/90">
                         {char.worldName || char.faction}
                       </p>
@@ -519,13 +591,25 @@ export function CharVaultView({
                   </button>
 
                   <div className="flex flex-1 flex-col justify-between p-4">
-                    <p className="line-clamp-2 text-xs leading-relaxed text-[#cfc6e4]">
+                    <p className="text-[11px] text-[#a99bc9]">
+                      {char.race}
+                      <span aria-hidden="true"> · </span>
+                      {char.gender}
+                      <span aria-hidden="true"> · </span>
+                      <span className="font-mono-tabular">
+                        {progress.filled}/{progress.total} mục
+                      </span>
+                    </p>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#cfc6e4]">
                       {char.shortDesc}
                     </p>
                     <div className="mt-4 flex items-center justify-between border-t border-purple-200/12 pt-3 text-xs">
                       <button
                         type="button"
-                        onClick={() => setSelectedCharId(char.id)}
+                        onClick={() => {
+                          playClickChime();
+                          onOpenCharacterDetail(char.id);
+                        }}
                         className="font-semibold text-purple-200 hover:text-white"
                       >
                         Xem hồ sơ →
@@ -571,6 +655,8 @@ export function CharVaultView({
                 </article>
               );
             })}
+            </div>
+          )}
         </div>
       )}
 

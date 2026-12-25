@@ -1,13 +1,95 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { ArrowLeft, Check, Edit3, ImagePlus } from 'lucide-react';
+import type { ChangeEvent } from 'react';
+import { ImagePlus } from 'lucide-react';
+import { countTotalDossierProgress } from '../data/dossierSchema';
 import { readFileAsDataUrl } from '../utils/characterStore';
 import { playClickChime } from '../utils/sound';
-import type { UserCharacter } from '../types/system';
+import type { RoleplayCharacter, UserCharacter } from '../types/system';
 
 interface MyCharacterViewProps {
   userCharacters: UserCharacter[];
+  onOpenUserDetail: (userId: string) => void;
   onSaveUserCharacter: (updated: UserCharacter) => void;
   onFlashNotice: (msg: string) => void;
+}
+
+export function userCharToRoleplayChar(u: UserCharacter): RoleplayCharacter {
+  return {
+    id: u.id,
+    name: u.name,
+    title: u.title,
+    shortDesc: u.shortDesc,
+    worldId: u.worldId,
+    worldName: u.worldName || 'Hắc Lãnh Nguyệt',
+    worldDescription: u.worldDescription,
+    faction: u.faction || 'Nhân Vật User',
+    genres: u.genres && u.genres.length > 0 ? u.genres : ['User'],
+    age: u.age,
+    gender: u.gender,
+    race: u.race,
+    appearance: u.appearance,
+    personality: u.personality,
+    biography: u.biography,
+    abilitiesAndSkills: u.abilitiesAndSkills,
+    relationships: u.relationships,
+    storyRole: u.storyRole,
+    imageUrl: u.imageUrl,
+    dossier: u.dossier,
+    firstMessage: {
+      locationContext: u.worldName || 'Hắc Lãnh Nguyệt',
+      situation: '',
+      openingAction: '',
+      openingDialogue: '',
+      interactionPrompt: '',
+    },
+  };
+}
+
+export function roleplayCharToUserChar(
+  prev: UserCharacter,
+  next: RoleplayCharacter
+): UserCharacter {
+  const prevFullBody = prev.dossier?.mediaSlots?.fullBody;
+  const nextFullBody = next.dossier?.mediaSlots?.fullBody;
+  let resolvedImageUrl = next.imageUrl ?? prev.imageUrl;
+  let resolvedDossier = next.dossier;
+
+  if (nextFullBody !== prevFullBody && nextFullBody) {
+    resolvedImageUrl = nextFullBody;
+  } else if (next.imageUrl !== prev.imageUrl && next.imageUrl) {
+    resolvedImageUrl = next.imageUrl;
+    if (prevFullBody === prev.imageUrl || !nextFullBody) {
+      resolvedDossier = {
+        ...(next.dossier || {}),
+        mediaSlots: {
+          ...(next.dossier?.mediaSlots || {}),
+          fullBody: next.imageUrl,
+        },
+      };
+    }
+  }
+
+  return {
+    ...prev,
+    name: next.name,
+    title: next.title,
+    shortDesc: next.shortDesc,
+    worldId: next.worldId,
+    worldName: next.worldName,
+    worldDescription: next.worldDescription,
+    faction: next.faction,
+    genres: next.genres,
+    age: next.age,
+    gender: next.gender,
+    race: next.race,
+    appearance: next.appearance,
+    personality: next.personality,
+    biography: next.biography,
+    abilitiesAndSkills: next.abilitiesAndSkills,
+    relationships: next.relationships,
+    storyRole: next.storyRole,
+    imageUrl: resolvedImageUrl,
+    dossier: resolvedDossier,
+  };
 }
 
 function UserPortraitPlaceholder({
@@ -49,7 +131,7 @@ function UserPortraitPlaceholder({
       </svg>
       <p className="font-display mt-3 text-xl font-semibold text-purple-100">{name}</p>
       <p className="mt-1 text-xs text-[#b8acd4]">
-        Hồ sơ User #{slotNumber} · Nhấn “Tải ảnh gốc lên” để gắn chân dung của bạn
+        Hồ sơ User #{slotNumber} · Nhấn “Gắn ảnh” để tải chân dung của bạn
       </p>
     </div>
   );
@@ -57,22 +139,11 @@ function UserPortraitPlaceholder({
 
 export function MyCharacterView({
   userCharacters,
+  onOpenUserDetail,
   onSaveUserCharacter,
   onFlashNotice,
 }: MyCharacterViewProps) {
   const slots = userCharacters.slice(0, 3);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
-
-  const selectedChar = slots.find((u) => u.id === selectedId) || null;
-  const [draft, setDraft] = useState<UserCharacter | null>(null);
-
-  const openDetail = (char: UserCharacter) => {
-    playClickChime();
-    setSelectedId(char.id);
-    setDraft(char);
-    setEditing(false);
-  };
 
   const handleImageUploadForSlot = async (
     char: UserCharacter,
@@ -82,266 +153,23 @@ export function MyCharacterView({
     if (!file) return;
     try {
       const url = await readFileAsDataUrl(file);
-      const updated = { ...char, imageUrl: url };
+      const updated: UserCharacter = {
+        ...char,
+        imageUrl: url,
+        dossier: {
+          ...(char.dossier || {}),
+          mediaSlots: {
+            ...(char.dossier?.mediaSlots || {}),
+            fullBody: url,
+          },
+        },
+      };
       onSaveUserCharacter(updated);
-      if (draft && draft.id === char.id) {
-        setDraft(updated);
-      }
       onFlashNotice(`Đã lưu ảnh gốc cho ${char.name}.`);
     } catch {
       onFlashNotice('Không thể đọc tệp ảnh, vui lòng thử lại.');
     }
   };
-
-  const handleSaveEdit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!draft) return;
-    onSaveUserCharacter(draft);
-    setEditing(false);
-    onFlashNotice(`Đã cập nhật hồ sơ User "${draft.name}".`);
-  };
-
-  if (selectedChar && draft) {
-    return (
-      <section className="animate-panel-rise mt-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              playClickChime();
-              setSelectedId(null);
-              setEditing(false);
-            }}
-            className="inline-flex items-center gap-2 rounded-xl border border-purple-200/30 bg-[#0d061c]/85 px-4 py-2 text-xs font-semibold text-purple-100 hover:border-purple-200/65"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Quay lại 3 Nhân Vật User</span>
-          </button>
-
-          {!editing && (
-            <button
-              type="button"
-              onClick={() => {
-                playClickChime();
-                setEditing(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-purple-300/40 bg-purple-900/35 px-4 py-2 text-xs font-semibold text-purple-100 hover:bg-purple-800/50"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>Chỉnh sửa hồ sơ User</span>
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 rounded-2xl border border-purple-200/22 bg-[#080412]/88 p-6 backdrop-blur-xl lg:grid-cols-12 lg:p-8">
-          {/* Portrait Column */}
-          <div className="space-y-3 lg:col-span-4">
-            <div className="aspect-[3/4] overflow-hidden rounded-xl border border-purple-200/25 bg-[#05020c]">
-              {selectedChar.imageUrl ? (
-                <img
-                  src={selectedChar.imageUrl}
-                  alt={selectedChar.name}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <UserPortraitPlaceholder
-                  slotNumber={selectedChar.slotNumber}
-                  name={selectedChar.name}
-                />
-              )}
-            </div>
-
-            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-purple-200/30 bg-purple-900/35 py-2.5 text-xs font-semibold text-purple-100 transition-colors hover:bg-purple-800/50">
-              <ImagePlus className="h-4 w-4" />
-              <span>Tải ảnh gốc lên</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => void handleImageUploadForSlot(selectedChar, e)}
-                className="hidden"
-              />
-            </label>
-          </div>
-
-          {/* Info / Edit Column */}
-          <div className="lg:col-span-8">
-            {editing ? (
-              <form onSubmit={handleSaveEdit} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs text-[#cfc6e4]">Tên nhân vật *</label>
-                    <input
-                      required
-                      value={draft.name}
-                      onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-[#cfc6e4]">Danh hiệu</label>
-                    <input
-                      value={draft.title}
-                      onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div>
-                    <label className="block text-xs text-[#cfc6e4]">Tuổi</label>
-                    <input
-                      value={draft.age}
-                      onChange={(e) => setDraft({ ...draft, age: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-[#cfc6e4]">Giới tính</label>
-                    <input
-                      value={draft.gender}
-                      onChange={(e) => setDraft({ ...draft, gender: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-[#cfc6e4]">Chủng tộc</label>
-                    <input
-                      value={draft.race}
-                      onChange={(e) => setDraft({ ...draft, race: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#cfc6e4]">Mô tả ngắn</label>
-                  <input
-                    value={draft.shortDesc}
-                    onChange={(e) => setDraft({ ...draft, shortDesc: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#cfc6e4]">Ngoại hình</label>
-                  <textarea
-                    rows={2}
-                    value={draft.appearance}
-                    onChange={(e) => setDraft({ ...draft, appearance: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#cfc6e4]">Tính cách</label>
-                  <textarea
-                    rows={2}
-                    value={draft.personality}
-                    onChange={(e) => setDraft({ ...draft, personality: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#cfc6e4]">Tiểu sử</label>
-                  <textarea
-                    rows={3}
-                    value={draft.biography}
-                    onChange={(e) => setDraft({ ...draft, biography: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#cfc6e4]">Kỹ năng &amp; Năng lực</label>
-                  <textarea
-                    rows={2}
-                    value={draft.abilitiesAndSkills}
-                    onChange={(e) =>
-                      setDraft({ ...draft, abilitiesAndSkills: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-lg border border-purple-200/25 bg-[#05020b] px-3 py-2 text-sm text-white focus:border-purple-300 focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 border-t border-purple-200/15 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDraft(selectedChar);
-                      setEditing(false);
-                    }}
-                    className="rounded-lg border border-purple-200/20 px-4 py-2 text-xs text-[#cfc6e4]"
-                  >
-                    Hủy
-                  </button>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-2 text-xs font-semibold text-white"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    <span>Lưu hồ sơ User</span>
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs font-semibold tracking-wider text-purple-300">
-                    {selectedChar.slotLabel} · TÁCH BIỆT KHỎI KHO CHAR
-                  </p>
-                  <h1 className="font-display mt-1 text-3xl font-semibold text-white sm:text-4xl">
-                    {selectedChar.name}
-                  </h1>
-                  <p className="mt-1 text-sm text-[#cfc6e4]">{selectedChar.title}</p>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3 border-y border-purple-200/15 py-3 text-xs">
-                  <div>
-                    <p className="text-[#a596c7]">Tuổi</p>
-                    <p className="mt-0.5 font-semibold text-white">{selectedChar.age}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#a596c7]">Giới tính</p>
-                    <p className="mt-0.5 font-semibold text-white">{selectedChar.gender}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#a596c7]">Chủng tộc</p>
-                    <p className="mt-0.5 font-semibold text-white">{selectedChar.race}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-3 text-sm leading-relaxed text-[#dfd7f2]">
-                  <p>
-                    <strong className="text-purple-200">Ngoại hình: </strong>
-                    {selectedChar.appearance}
-                  </p>
-                  <p>
-                    <strong className="text-purple-200">Tính cách: </strong>
-                    {selectedChar.personality}
-                  </p>
-                  <p>
-                    <strong className="text-purple-200">Tiểu sử: </strong>
-                    {selectedChar.biography}
-                  </p>
-                  <p>
-                    <strong className="text-purple-200">Kỹ năng &amp; Năng lực: </strong>
-                    {selectedChar.abilitiesAndSkills}
-                  </p>
-                  <p>
-                    <strong className="text-purple-200">Vai trò câu chuyện: </strong>
-                    {selectedChar.storyRole}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="animate-panel-rise mt-6 space-y-6">
@@ -354,68 +182,91 @@ export function MyCharacterView({
           Ba Hóa Thân Riêng Của Người Chơi
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-[#d4cae8]">
-          Quản lý độc lập ba nhân vật User của bạn. Dữ liệu và hình ảnh tải lên được lưu lâu dài
-          và dùng trực tiếp khi bạn nhập vai tại khu vực 01 ROLEPLAY — tách biệt hoàn toàn khỏi
-          kho 02 CHAR.
+          Quản lý độc lập ba nhân vật User của bạn với cùng bố cục hồ sơ A–R, bảng màu và thư
+          viện 12 khung hình như trang thông tin nhân vật — tách biệt hoàn toàn khỏi kho 02 CHAR.
         </p>
       </div>
 
       {/* Strictly 3 User Character Cards */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {slots.map((slot) => (
-          <article
-            key={slot.id}
-            className="flex flex-col overflow-hidden rounded-2xl border border-purple-200/22 bg-[#090415]/86 backdrop-blur-xl"
-          >
-            <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-purple-200/15 bg-[#05020c]">
-              {slot.imageUrl ? (
-                <img
-                  src={slot.imageUrl}
-                  alt={slot.name}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <UserPortraitPlaceholder slotNumber={slot.slotNumber} name={slot.name} />
-              )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090415] via-[#090415]/75 to-transparent p-5">
-                <p className="text-[11px] font-semibold tracking-wider text-purple-300">
-                  USER SLOT 0{slot.slotNumber}
-                </p>
-                <h2 className="font-display mt-0.5 text-2xl font-semibold text-white">
-                  {slot.name}
-                </h2>
-                <p className="text-xs text-[#d7cee9]">{slot.title}</p>
-              </div>
-            </div>
-
-            <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
-              <p className="line-clamp-3 text-sm leading-relaxed text-[#cfc6e4]">
-                {slot.shortDesc}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 border-t border-purple-200/12 pt-4">
-                <button
-                  type="button"
-                  onClick={() => openDetail(slot)}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
-                >
-                  Xem &amp; Chỉnh sửa hồ sơ
-                </button>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-purple-200/25 bg-[#120826]/85 px-3 py-2 text-xs font-medium text-purple-100 hover:border-purple-200/60">
-                  <ImagePlus className="h-3.5 w-3.5" />
-                  <span>Gắn ảnh</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => void handleImageUploadForSlot(slot, e)}
-                    className="hidden"
+        {slots.map((slot) => {
+          const progress = countTotalDossierProgress(userCharToRoleplayChar(slot));
+          return (
+            <article
+              key={slot.id}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-purple-200/22 bg-[#090415]/86 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-purple-300/55"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  playClickChime();
+                  onOpenUserDetail(slot.id);
+                }}
+                className="relative aspect-[3/4] w-full overflow-hidden border-b border-purple-200/15 bg-[#05020c] text-left"
+              >
+                {slot.imageUrl ? (
+                  <img
+                    src={slot.imageUrl}
+                    alt={slot.name}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-contain object-bottom pt-2 transition-transform duration-500 group-hover:scale-105"
                   />
-                </label>
+                ) : (
+                  <UserPortraitPlaceholder slotNumber={slot.slotNumber} name={slot.name} />
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090415] via-[#090415]/75 to-transparent p-5">
+                  <p className="text-[11px] font-semibold tracking-wider text-purple-300">
+                    USER SLOT 0{slot.slotNumber}
+                  </p>
+                  <h2 className="font-display mt-0.5 text-2xl font-semibold text-white">
+                    {slot.name}
+                  </h2>
+                  <p className="text-xs text-[#d7cee9]">{slot.title}</p>
+                </div>
+              </button>
+
+              <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
+                <div className="space-y-2">
+                  <p className="text-[11px] text-[#a99bc9]">
+                    {slot.race}
+                    <span aria-hidden="true"> · </span>
+                    {slot.gender}
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono-tabular">
+                      {progress.filled}/{progress.total} mục
+                    </span>
+                  </p>
+                  <p className="line-clamp-3 text-sm leading-relaxed text-[#cfc6e4]">
+                    {slot.shortDesc}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 border-t border-purple-200/12 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickChime();
+                      onOpenUserDetail(slot.id);
+                    }}
+                    className="flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
+                  >
+                    Xem &amp; Chỉnh sửa hồ sơ
+                  </button>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-purple-200/25 bg-[#120826]/85 px-3 py-2 text-xs font-medium text-purple-100 hover:border-purple-200/60">
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    <span>Gắn ảnh</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleImageUploadForSlot(slot, e)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

@@ -95,8 +95,20 @@ export interface RoleplayCharacter {
     | 'green-red'
     | 'white-blue'
     | 'brown-red'
-    | 'blue';
+    | 'blue'
+    | 'indigo-black'
+    | 'red-orange-yellow'
+    | 'white-purple';
   firstMessage: FirstMessageData;
+  dossier?: CharacterDossier;
+}
+
+export interface CharacterDossier {
+  colorPalette?: string[];
+  outfitPalette?: string[];
+  sections?: Record<string, Record<string, string>>;
+  mediaSlots?: Record<string, string>;
+  stats?: Record<string, number | null>;
 }
 
 export interface UserCharacter {
@@ -106,6 +118,11 @@ export interface UserCharacter {
   name: string;
   title: string;
   shortDesc: string;
+  worldId?: string;
+  worldName?: string;
+  worldDescription?: string;
+  faction?: string;
+  genres?: string[];
   age: string;
   gender: string;
   race: string;
@@ -116,6 +133,7 @@ export interface UserCharacter {
   relationships: string;
   storyRole: string;
   imageUrl?: string;
+  dossier?: CharacterDossier;
 }
 
 export interface UserRoleplayTurn {

@@ -29,6 +29,7 @@ const KEYS = {
   gallery: 'gallery_entries_v1',
   systemAbilities: 'system_abilities_v1',
   systemItems: 'system_items_v1',
+  worldCompanions: 'rp_world_companions_v1',
 } as const;
 
 function openDb(): Promise<IDBDatabase> {
@@ -123,6 +124,11 @@ export const savePersistedSystemAbilities = (items: SystemAbilityItem[]) => idbS
 
 export const loadPersistedSystemItems = () => idbGet<SystemItemEntry[]>(KEYS.systemItems);
 export const savePersistedSystemItems = (items: SystemItemEntry[]) => idbSet(KEYS.systemItems, items);
+
+export const loadPersistedWorldCompanions = () =>
+  idbGet<RoleplayCharacter[]>(KEYS.worldCompanions);
+export const savePersistedWorldCompanions = (companions: RoleplayCharacter[]) =>
+  idbSet(KEYS.worldCompanions, companions);
 
 export function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

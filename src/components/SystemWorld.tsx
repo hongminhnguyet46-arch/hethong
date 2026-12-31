@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Volume2, VolumeX, X } from 'lucide-react';
+import { Lock, Volume2, VolumeX, X } from 'lucide-react';
 import { CharacterEditorModal } from './CharacterEditorModal';
 import { CharVaultView } from './CharVaultView';
 import { GalleryView } from './GalleryView';
@@ -28,6 +28,7 @@ import {
   INITIAL_SYSTEM_ITEMS,
   INITIAL_USER_CHARACTERS,
   INITIAL_WORLDS,
+  KORO_SENSEI_PORTRAIT_SRC,
   NARUTO_KONOHA_BACKDROP_SRC,
   NATRA_PORTRAIT_SRC,
   QUAN_THUONG_TIEU_PORTRAIT_SRC,
@@ -36,6 +37,8 @@ import {
   SYSTEM_REALM_TIERS,
   SYSTEM_SPECIAL_MECHANICS,
   TRUONG_DICH_PORTRAIT_SRC,
+  WORLD_COMPANION_IDS,
+  WORLD_COMPANIONS,
 } from '../data/worldData';
 import {
   loadActiveCharacterId,
@@ -49,6 +52,7 @@ import {
   loadPersistedSystemItems,
   loadPersistedTurns,
   loadPersistedUserChars,
+  loadPersistedWorldCompanions,
   loadPersistedWorlds,
   saveActiveCharacterId,
   savePersistedFactions,
@@ -61,6 +65,7 @@ import {
   savePersistedSystemItems,
   savePersistedTurns,
   savePersistedUserChars,
+  savePersistedWorldCompanions,
   savePersistedWorlds,
 } from '../utils/characterStore';
 import { playClickChime } from '../utils/sound';
@@ -89,6 +94,7 @@ interface SystemWorldProps {
   onToggleMute: () => void;
   onStateChange: (nextState: SystemState) => void;
   onReturnToGate: () => void;
+  onLockGate?: () => void;
   onSessionExpired: () => void;
 }
 
@@ -106,6 +112,7 @@ export function SystemWorld({
   muted,
   onToggleMute,
   onReturnToGate,
+  onLockGate,
 }: SystemWorldProps) {
   const [notice, setNotice] = useState('');
   const [hydrated, setHydrated] = useState(false);
@@ -119,6 +126,8 @@ export function SystemWorld({
 
   // Shared & synchronized persistent datasets
   const [characters, setCharacters] = useState<RoleplayCharacter[]>(INITIAL_ROLEPLAY_CHARACTERS);
+  const [worldCompanions, setWorldCompanions] =
+    useState<RoleplayCharacter[]>(WORLD_COMPANIONS);
   const [activeCharacterId, setActiveCharacterId] = useState<string>(
     INITIAL_ROLEPLAY_CHARACTERS[0]?.id || 'koro-sensei'
   );
@@ -154,6 +163,7 @@ export function SystemWorld({
         savedGallery,
         savedAbilities,
         savedItems,
+        savedCompanions,
       ] = await Promise.all([
         loadPersistedRoster(),
         loadActiveCharacterId(),
@@ -167,6 +177,7 @@ export function SystemWorld({
         loadPersistedGallery(),
         loadPersistedSystemAbilities(),
         loadPersistedSystemItems(),
+        loadPersistedWorldCompanions(),
       ]);
 
       if (cancelled) return;
@@ -235,21 +246,62 @@ export function SystemWorld({
           ) {
             next = { ...next, imageUrl: HARRY_POTTER_PORTRAIT_SRC };
           }
+          if (
+            next.id === 'koro-sensei' &&
+            (next.imageUrl === '/assets/aistudio/Koro-sensei_ph_p_s__h_c_thu_t_huy_n_b__97754a5e.png' ||
+              next.imageUrl === '/assets/aistudio/Koro-sensei_v_i_s_ch_v__m__t_t_nghi_p_b9800c21.png')
+          ) {
+            next = { ...next, imageUrl: KORO_SENSEI_PORTRAIT_SRC };
+          }
           return next;
         });
-        const existingIds = new Set(normalizedRoster.map((c) => c.id));
+        const migratedCompanionsFromRoster = normalizedRoster.filter((c) =>
+          WORLD_COMPANION_IDS.has(c.id)
+        );
+        const mainRosterOnly = normalizedRoster.filter(
+          (c) => !WORLD_COMPANION_IDS.has(c.id)
+        );
+        const existingIds = new Set(mainRosterOnly.map((c) => c.id));
         const missingDefaults = INITIAL_ROLEPLAY_CHARACTERS.filter(
           (c) => !existingIds.has(c.id)
         );
         if (missingDefaults.length > 0) {
-          setCharacters([...normalizedRoster, ...missingDefaults]);
-          setActiveCharacterId(missingDefaults[0].id);
+          setCharacters([...mainRosterOnly, ...missingDefaults]);
         } else {
-          setCharacters(normalizedRoster);
-          if (savedActiveId) setActiveCharacterId(savedActiveId);
+          setCharacters(mainRosterOnly);
         }
-      } else if (savedActiveId) {
-        setActiveCharacterId(savedActiveId);
+        if (savedActiveId && !WORLD_COMPANION_IDS.has(savedActiveId)) {
+          setActiveCharacterId(savedActiveId);
+        } else {
+          setActiveCharacterId('koro-sensei');
+        }
+
+        // Hydrate companions (preserving any edits previously saved in roster or companion store)
+        const companionMap = new Map<string, RoleplayCharacter>(
+          WORLD_COMPANIONS.map((c) => [c.id, c])
+        );
+        for (const c of migratedCompanionsFromRoster) {
+          companionMap.set(c.id, c);
+        }
+        if (savedCompanions && savedCompanions.length > 0) {
+          for (const c of savedCompanions) {
+            companionMap.set(c.id, c);
+          }
+        }
+        setWorldCompanions(Array.from(companionMap.values()));
+      } else {
+        if (savedActiveId && !WORLD_COMPANION_IDS.has(savedActiveId)) {
+          setActiveCharacterId(savedActiveId);
+        }
+        if (savedCompanions && savedCompanions.length > 0) {
+          const companionMap = new Map<string, RoleplayCharacter>(
+            WORLD_COMPANIONS.map((c) => [c.id, c])
+          );
+          for (const c of savedCompanions) {
+            companionMap.set(c.id, c);
+          }
+          setWorldCompanions(Array.from(companionMap.values()));
+        }
       }
       if (savedUserChars && savedUserChars.length > 0) {
         setUserCharacters(savedUserChars.slice(0, 3));
@@ -381,6 +433,11 @@ export function SystemWorld({
     void savePersistedSystemItems(systemItems);
   }, [systemItems, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    void savePersistedWorldCompanions(worldCompanions);
+  }, [worldCompanions, hydrated]);
+
   // Shareable per-character URL hash routing (#char=<id>)
   useEffect(() => {
     if (!hydrated) return;
@@ -388,7 +445,10 @@ export function SystemWorld({
       const match = window.location.hash.match(/^#char=([^&]+)/);
       if (!match) return;
       const decodedId = decodeURIComponent(match[1]);
-      if (characters.some((c) => c.id === decodedId)) {
+      if (
+        characters.some((c) => c.id === decodedId) ||
+        worldCompanions.some((c) => c.id === decodedId)
+      ) {
         setDetailView((curr) =>
           curr?.charId === decodedId
             ? curr
@@ -399,7 +459,7 @@ export function SystemWorld({
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
-  }, [hydrated, characters, activeTab]);
+  }, [hydrated, characters, worldCompanions, activeTab]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -437,12 +497,21 @@ export function SystemWorld({
     savedChar: RoleplayCharacter,
     ensureWorld?: WorldItem
   ) => {
-    setCharacters((prev) => {
-      const exists = prev.some((c) => c.id === savedChar.id);
-      return exists
-        ? prev.map((c) => (c.id === savedChar.id ? savedChar : c))
-        : [...prev, savedChar];
-    });
+    if (WORLD_COMPANION_IDS.has(savedChar.id)) {
+      setWorldCompanions((prev) => {
+        const exists = prev.some((c) => c.id === savedChar.id);
+        return exists
+          ? prev.map((c) => (c.id === savedChar.id ? savedChar : c))
+          : [...prev, savedChar];
+      });
+    } else {
+      setCharacters((prev) => {
+        const exists = prev.some((c) => c.id === savedChar.id);
+        return exists
+          ? prev.map((c) => (c.id === savedChar.id ? savedChar : c))
+          : [...prev, savedChar];
+      });
+    }
 
     if (ensureWorld) {
       setWorlds((prev) => {
@@ -457,8 +526,8 @@ export function SystemWorld({
   const handleSyncSaveWorlds = (nextWorlds: WorldItem[]) => {
     setWorlds(nextWorlds);
     // Keep linked characters' worldName & worldDescription synchronized with CHAR -> Worlds
-    setCharacters((prev) =>
-      prev.map((c) => {
+    const syncWorldMeta = (list: RoleplayCharacter[]) =>
+      list.map((c) => {
         if (!c.worldId) return c;
         const linked = nextWorlds.find((w) => w.id === c.worldId);
         if (!linked) return c;
@@ -467,8 +536,9 @@ export function SystemWorld({
           worldName: linked.name,
           worldDescription: linked.description,
         };
-      })
-    );
+      });
+    setCharacters(syncWorldMeta);
+    setWorldCompanions(syncWorldMeta);
   };
 
   const handleDeleteRoleplayChar = (id: string) => {
@@ -495,8 +565,17 @@ export function SystemWorld({
   };
 
   const detailCharacter = detailView
-    ? characters.find((c) => c.id === detailView.charId) || null
+    ? characters.find((c) => c.id === detailView.charId) ||
+      worldCompanions.find((c) => c.id === detailView.charId) ||
+      null
     : null;
+  const detailWorldPeers = detailCharacter
+    ? [...characters, ...worldCompanions].filter((c) =>
+        detailCharacter.worldId
+          ? c.worldId === detailCharacter.worldId
+          : c.worldName === detailCharacter.worldName
+      )
+    : [];
   const detailUserChar =
     activeTab === 'my-character' && selectedUserCharId
       ? userCharacters.find((u) => u.id === selectedUserCharId) || null
@@ -549,14 +628,27 @@ export function SystemWorld({
       {/* Ambient purple starlight particles */}
       <ParticleField intensity="calm" className="z-[15] opacity-55" />
 
-      {/* Top-left corner return control */}
-      <button
-        type="button"
-        onClick={onReturnToGate}
-        className="fixed left-3 top-2.5 z-40 inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-purple-200/18 bg-[#080412]/35 px-3 py-2 text-[10px] font-semibold text-purple-100 backdrop-blur-md transition-colors hover:border-purple-200/50 hover:bg-purple-900/40 sm:px-3.5 sm:text-[11px]"
-      >
-        Quay lại cổng
-      </button>
+      {/* Top-left corner return & lock controls */}
+      <div className="fixed left-3 top-2.5 z-40 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onReturnToGate}
+          className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-purple-200/18 bg-[#080412]/35 px-3 py-2 text-[10px] font-semibold text-purple-100 backdrop-blur-md transition-colors hover:border-purple-200/50 hover:bg-purple-900/40 sm:px-3.5 sm:text-[11px]"
+        >
+          Quay lại cổng
+        </button>
+        {onLockGate && (
+          <button
+            type="button"
+            onClick={onLockGate}
+            aria-label="Khóa cổng"
+            title="Khóa cổng"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-200/18 bg-[#080412]/35 text-purple-100 backdrop-blur-md transition-colors hover:border-purple-200/50 hover:bg-purple-900/40"
+          >
+            <Lock className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
 
       {/* Slim centered 5-item translucent top navigation bar */}
       <header className="fixed left-1/2 top-2.5 z-40 flex min-h-10 w-fit max-w-[68vw] -translate-x-1/2 items-center justify-center overflow-hidden rounded-xl border border-purple-200/14 bg-[#080412]/35 px-2.5 backdrop-blur-md sm:min-w-[560px] sm:max-w-[78vw] sm:px-5 lg:min-w-[48vw]">
@@ -621,7 +713,7 @@ export function SystemWorld({
       {/* Main Content */}
       <main
         className={
-          isPortalView
+          isPortalView || isAnyDetailView
             ? 'relative z-10 w-full p-0'
             : 'relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-5 pb-14 pt-16 lg:px-8'
         }
@@ -652,10 +744,12 @@ export function SystemWorld({
               }}
               onUpdateCharacter={(updated) => handleSaveSharedCharacter(updated)}
               secondaryActionLabel={
-                detailView.returnTab === 'char' ? 'Đưa ra Cổng ROLEPLAY' : undefined
+                detailView.returnTab === 'char' && !WORLD_COMPANION_IDS.has(detailCharacter.id)
+                  ? 'Đưa ra Cổng ROLEPLAY'
+                  : undefined
               }
               onSecondaryAction={
-                detailView.returnTab === 'char'
+                detailView.returnTab === 'char' && !WORLD_COMPANION_IDS.has(detailCharacter.id)
                   ? () => {
                       setActiveCharacterId(detailCharacter.id);
                       setDetailView(null);
@@ -670,7 +764,11 @@ export function SystemWorld({
                 setGalleryEntries((prev) => [entry, ...prev])
               }
               onFlashNotice={flashNotice}
-              wrapperClassName="mt-4 space-y-6 pb-16"
+              worldPeers={detailWorldPeers}
+              onSelectPeer={(charId) => {
+                setDetailView((curr) => (curr ? { ...curr, charId } : null));
+              }}
+              wrapperClassName="px-5 pb-16 pt-20 lg:px-8"
             />
 
             {detailEditorChar && (
@@ -715,13 +813,16 @@ export function SystemWorld({
 
             {activeTab === 'char' && (
               <CharVaultView
-                characters={characters}
+                characters={[...characters, ...worldCompanions]}
                 worlds={worlds}
                 factions={factions}
                 races={races}
                 locations={locations}
                 relationships={relationships}
-                onSaveCharacters={setCharacters}
+                onSaveCharacters={(next) => {
+                  setCharacters(next.filter((c) => !WORLD_COMPANION_IDS.has(c.id)));
+                  setWorldCompanions(next.filter((c) => WORLD_COMPANION_IDS.has(c.id)));
+                }}
                 onSaveSharedCharacter={handleSaveSharedCharacter}
                 onSaveWorlds={handleSyncSaveWorlds}
                 onSaveFactions={setFactions}
@@ -799,7 +900,7 @@ export function SystemWorld({
                   setGalleryEntries((prev) => [entry, ...prev])
                 }
                 onFlashNotice={flashNotice}
-                wrapperClassName="mt-4 space-y-6 pb-16"
+                wrapperClassName="px-5 pb-16 pt-20 lg:px-8"
               />
 
               {detailEditorUserChar && (

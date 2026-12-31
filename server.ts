@@ -12,7 +12,92 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-// Session-based state storage for the God Realm interface (no passcode required).
+// Passcode gate configuration: SITE_PASSCODE env var takes precedence over one-time claimed scrypt hash.
+const PASSCODE_FILE = path.resolve(__dirname, '.data', 'access-passcode.json');
+const ENV_PASSCODE = (process.env.SITE_PASSCODE || '').trim();
+
+interface StoredPasscodeHash {
+  salt: string;
+  hash: string;
+}
+
+function readStoredPasscode(): StoredPasscodeHash | null {
+  try {
+    if (!fs.existsSync(PASSCODE_FILE)) return null;
+    const raw = fs.readFileSync(PASSCODE_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<StoredPasscodeHash>;
+    if (
+      typeof parsed.salt === 'string' &&
+      parsed.salt.length >= 16 &&
+      typeof parsed.hash === 'string' &&
+      parsed.hash.length >= 64
+    ) {
+      return { salt: parsed.salt, hash: parsed.hash };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function hashPasscode(passcode: string, saltHex: string): string {
+  return crypto.scryptSync(passcode, Buffer.from(saltHex, 'hex'), 64).toString('hex');
+}
+
+function verifyPasscodeConstantTime(input: string): boolean {
+  if (ENV_PASSCODE) {
+    const a = crypto.createHash('sha256').update(input, 'utf8').digest();
+    const b = crypto.createHash('sha256').update(ENV_PASSCODE, 'utf8').digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+  const stored = readStoredPasscode();
+  if (!stored) return false;
+  const candidate = crypto.scryptSync(input, Buffer.from(stored.salt, 'hex'), 64);
+  const expected = Buffer.from(stored.hash, 'hex');
+  if (candidate.length !== expected.length) return false;
+  return crypto.timingSafeEqual(candidate, expected);
+}
+
+function isPasscodeConfigured(): boolean {
+  return Boolean(ENV_PASSCODE) || readStoredPasscode() !== null;
+}
+
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_FAILS = 6;
+const failedAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(ip: string): { allowed: boolean; retrySec: number } {
+  const now = Date.now();
+  const entry = failedAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    return { allowed: true, retrySec: 0 };
+  }
+  if (entry.count >= RATE_MAX_FAILS) {
+    return { allowed: false, retrySec: Math.ceil((entry.resetAt - now) / 1000) };
+  }
+  return { allowed: true, retrySec: 0 };
+}
+
+function recordFailedAttempt(ip: string): void {
+  const now = Date.now();
+  const entry = failedAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    failedAttempts.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearFailedAttempts(ip: string): void {
+  failedAttempts.delete(ip);
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of failedAttempts.entries()) {
+    if (entry.resetAt <= now) failedAttempts.delete(ip);
+  }
+}, 5 * 60 * 1000).unref();
 
 interface RealmStage {
   index: number;
@@ -311,7 +396,106 @@ async function startServer() {
 
   app.use(express.json({ limit: '16kb' }));
 
-  app.post('/api/system/enter', (_req: Request, res: Response) => {
+  app.get('/api/system/auth-status', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      configured: isPasscodeConfigured(),
+      locked: true,
+    });
+  });
+
+  app.post('/api/system/setup-passcode', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (isPasscodeConfigured()) {
+      res.status(409).json({ error: 'Mật khẩu khóa cổng đã được thiết lập trước đó.' });
+      return;
+    }
+
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';
+    const confirm = typeof req.body?.confirm === 'string' ? req.body.confirm : '';
+
+    if (passcode.length < 4 || passcode.length > 64) {
+      res.status(400).json({ error: 'Mật khẩu phải từ 4 đến 64 ký tự.' });
+      return;
+    }
+    if (passcode !== confirm) {
+      res.status(400).json({ error: 'Hai lần nhập mật khẩu chưa khớp.' });
+      return;
+    }
+
+    const dataDir = path.dirname(PASSCODE_FILE);
+    const resolvedTarget = path.resolve(PASSCODE_FILE);
+    if (!resolvedTarget.startsWith(path.resolve(__dirname) + path.sep)) {
+      res.status(500).json({ error: 'Không thể lưu thiết lập mật khẩu.' });
+      return;
+    }
+
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = hashPasscode(passcode, salt);
+      // Atomic exclusive create prevents race conditions from overwriting a claimed passcode
+      fs.writeFileSync(resolvedTarget, JSON.stringify({ salt, hash }), {
+        encoding: 'utf8',
+        flag: 'wx',
+        mode: 0o600,
+      });
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code === 'EEXIST') {
+        res.status(409).json({ error: 'Mật khẩu khóa cổng đã được thiết lập.' });
+        return;
+      }
+      res.status(500).json({ error: 'Không thể lưu mật khẩu khóa cổng.' });
+      return;
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const now = Date.now();
+    const record: SessionRecord = {
+      token,
+      createdAt: now,
+      expiresAt: now + SESSION_TTL_MS,
+      state: createInitialState(),
+    };
+    sessions.set(token, record);
+
+    res.status(201).json({
+      token,
+      masterName: record.state.masterName,
+      systemName: record.state.systemName,
+      authority: record.state.authority,
+      state: record.state,
+    });
+  });
+
+  app.post('/api/system/enter', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!isPasscodeConfigured()) {
+      res.status(403).json({
+        error: 'Chưa thiết lập mật khẩu khóa cổng. Vui lòng tạo mật khẩu trước.',
+        needsSetup: true,
+      });
+      return;
+    }
+
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const limit = checkRateLimit(ip);
+    if (!limit.allowed) {
+      res.status(429).json({
+        error: `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${limit.retrySec} giây.`,
+      });
+      return;
+    }
+
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';
+    if (!passcode || passcode.length > 64 || !verifyPasscodeConstantTime(passcode)) {
+      recordFailedAttempt(ip);
+      res.status(401).json({ error: 'Mật khẩu chưa đúng. Vui lòng thử lại.' });
+      return;
+    }
+
+    clearFailedAttempts(ip);
     const token = crypto.randomBytes(32).toString('hex');
     const now = Date.now();
     const record: SessionRecord = {
@@ -329,6 +513,15 @@ async function startServer() {
       authority: record.state.authority,
       state: record.state,
     });
+  });
+
+  app.post('/api/system/logout', (req: Request, res: Response) => {
+    const header = req.headers.authorization;
+    if (header && header.startsWith('Bearer ')) {
+      const token = header.slice('Bearer '.length).trim();
+      sessions.delete(token);
+    }
+    res.json({ ok: true });
   });
 
   app.get('/api/system/state', requireAuth, (req: AuthedRequest, res: Response) => {

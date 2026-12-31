@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Edit3,
   Sparkles,
@@ -56,6 +58,8 @@ interface WorldCharacterDetailViewProps {
   onAddTurn: (charId: string, turn: UserRoleplayTurn) => void;
   onSaveMemory: (entry: GalleryEntry) => void;
   onFlashNotice: (msg: string) => void;
+  worldPeers?: RoleplayCharacter[];
+  onSelectPeer?: (charId: string) => void;
   wrapperClassName?: string;
   headerLabel?: string;
 }
@@ -87,6 +91,8 @@ export function WorldCharacterDetailView({
   onAddTurn: _onAddTurn,
   onSaveMemory: _onSaveMemory,
   onFlashNotice,
+  worldPeers = [],
+  onSelectPeer,
   wrapperClassName = 'min-h-screen px-4 pb-16 pt-20 sm:px-8',
   headerLabel = 'Hồ sơ nhân vật',
 }: WorldCharacterDetailViewProps) {
@@ -95,6 +101,28 @@ export function WorldCharacterDetailView({
     buildInitialOpenState
   );
   const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
+  const rightScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const peerIndex = worldPeers.findIndex((p) => p.id === character.id);
+  const hasWorldSwitcher = Boolean(onSelectPeer && worldPeers.length > 1 && peerIndex >= 0);
+  const prevPeer = hasWorldSwitcher
+    ? worldPeers[(peerIndex - 1 + worldPeers.length) % worldPeers.length]
+    : null;
+  const nextPeer = hasWorldSwitcher
+    ? worldPeers[(peerIndex + 1) % worldPeers.length]
+    : null;
+
+  const switchToPeer = (peer: RoleplayCharacter | null) => {
+    if (!peer || !onSelectPeer) return;
+    playClickChime();
+    setEditMode(false);
+    onSelectPeer(peer.id);
+    if (rightScrollRef.current) {
+      rightScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     if (!lightbox) return;
@@ -104,6 +132,30 @@ export function WorldCharacterDetailView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightbox]);
+
+  useEffect(() => {
+    if (!hasWorldSwitcher || lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && prevPeer) {
+        e.preventDefault();
+        switchToPeer(prevPeer);
+      } else if (e.key === 'ArrowRight' && nextPeer) {
+        e.preventDefault();
+        switchToPeer(nextPeer);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const matchedWorld =
     worlds.find(
@@ -354,37 +406,117 @@ export function WorldCharacterDetailView({
     </div>
   );
 
-  return (
-    <section className={wrapperClassName}>
-      <div className="mx-auto max-w-[1280px]">
-        {/* MAIN SPLIT: FIXED FRAMELESS CHARACTER (LEFT) + SCROLLABLE DOSSIER (RIGHT) */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Desktop spacer reserving exact space under the fixed character */}
-          <div className="hidden lg:col-span-5 lg:block xl:col-span-4" aria-hidden="true" />
+  const isKoroCrystal =
+    character.id === 'koro-sensei' || character.worldId === 'world-koro-kunugigaoka';
+  const isKoroPortrait = character.id === 'koro-sensei';
 
-          {/* Frameless Full-Body Character: large, non-interactive, strictly viewport-fixed on desktop */}
-          <div className="pointer-events-none relative flex items-end justify-center lg:fixed lg:bottom-0 lg:left-[max(0px,calc(50%-45rem))] lg:top-10 lg:z-20 lg:w-[min(39vw,32rem)] xl:w-[min(36vw,32.5rem)]">
-            <CrystalSummonStage
-              idPrefix={character.id}
-              auraColor={character.auraColor}
+  return (
+    <section
+      className={
+        isKoroCrystal
+          ? 'px-4 pb-16 pt-20 sm:px-8 lg:fixed lg:inset-0 lg:z-10 lg:overflow-hidden lg:p-0'
+          : wrapperClassName
+      }
+    >
+      <div
+        className={
+          isKoroCrystal ? 'h-full w-full' : 'mx-auto max-w-[1280px]'
+        }
+      >
+        {/* MAIN SPLIT: FIXED FRAMELESS CHARACTER (LEFT) + SCROLLABLE DOSSIER (RIGHT) */}
+        <div
+          className={
+            isKoroCrystal
+              ? 'flex flex-col gap-6 lg:flex-row lg:h-full lg:w-full lg:gap-0'
+              : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8'
+          }
+        >
+          {/* Desktop spacer reserving exact space under the fixed character */}
+          {!isKoroCrystal && (
+            <div className="hidden lg:col-span-5 lg:block xl:col-span-4" aria-hidden="true" />
+          )}
+
+          {/* Frameless Full-Body Character: large, pinned left on desktop, with same-world arrow switcher */}
+          <div
+            className={
+              isKoroCrystal
+                ? 'relative flex items-end justify-center lg:h-full lg:w-1/2 lg:shrink-0 lg:px-6 lg:pt-12'
+                : 'pointer-events-none relative flex items-end justify-center lg:fixed lg:bottom-0 lg:left-[max(0px,calc(50%-45rem))] lg:top-10 lg:z-20 lg:w-[min(39vw,32rem)] xl:w-[min(36vw,32.5rem)]'
+            }
+          >
+            {hasWorldSwitcher && prevPeer && nextPeer && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => switchToPeer(prevPeer)}
+                  aria-label={`Nhân vật trước: ${prevPeer.name}`}
+                  title={`Trước: ${prevPeer.name}`}
+                  className="pointer-events-auto absolute left-2 top-1/2 z-30 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-white/80 hover:bg-white/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:left-4 lg:left-6"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchToPeer(nextPeer)}
+                  aria-label={`Nhân vật tiếp theo: ${nextPeer.name}`}
+                  title={`Tiếp theo: ${nextPeer.name}`}
+                  className="pointer-events-auto absolute right-2 top-1/2 z-30 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-white/80 hover:bg-white/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-4 lg:right-6"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <div
+              className={
+                isKoroCrystal
+                  ? 'pointer-events-none flex h-full w-full max-w-[35.8rem] items-end justify-center'
+                  : 'contents'
+              }
             >
-              {fullBodySrc ? (
-                <img
-                  src={fullBodySrc}
-                  alt={character.name}
-                  referrerPolicy="no-referrer"
-                  className="max-h-[82%] w-full select-none object-contain object-bottom"
-                />
-              ) : (
-                <div className="flex h-[32vh] items-center justify-center text-sm italic text-white/85 lg:h-full">
-                  Chưa cập nhật ảnh toàn thân
-                </div>
-              )}
-            </CrystalSummonStage>
+              <CrystalSummonStage
+                idPrefix={character.id}
+                auraColor={character.auraColor}
+                variant={isKoroCrystal ? 'koro-crystal' : 'default'}
+              >
+                {fullBodySrc ? (
+                  <img
+                    src={fullBodySrc}
+                    alt={character.name}
+                    referrerPolicy="no-referrer"
+                    className={`${
+                      isKoroPortrait
+                        ? 'max-h-[78%] origin-center scale-110'
+                        : isKoroCrystal
+                          ? 'max-h-[78%] origin-center scale-105'
+                          : 'max-h-[82%]'
+                    } w-full select-none object-contain object-bottom`}
+                  />
+                ) : (
+                  <div className="flex h-[32vh] items-center justify-center text-sm italic text-white/85 lg:h-full">
+                    Chưa cập nhật ảnh toàn thân
+                  </div>
+                )}
+              </CrystalSummonStage>
+            </div>
           </div>
 
           {/* Scrollable Info Column */}
-          <div className="animate-panel-rise relative z-10 space-y-5 lg:col-span-7 xl:col-span-8 [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_2px_8px_rgba(0,0,0,0.75)]">
+          <div
+            className={
+              isKoroCrystal
+                ? 'relative z-10 lg:flex lg:h-full lg:w-1/2 lg:min-w-0 lg:flex-col lg:pt-[76px]'
+                : 'animate-panel-rise relative z-10 space-y-5 lg:col-span-7 xl:col-span-8 [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_2px_8px_rgba(0,0,0,0.75)]'
+            }
+          >
+            <div
+              ref={isKoroCrystal ? rightScrollRef : undefined}
+              className={
+                isKoroCrystal
+                  ? 'animate-panel-rise space-y-5 [text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_2px_8px_rgba(0,0,0,0.75)] lg:flex-1 lg:overflow-y-auto lg:pb-16 lg:pl-2 lg:pr-8 lg:pt-6 lg:[mask-image:linear-gradient(to_bottom,transparent_0%,black_22px,black_100%)] xl:pr-10'
+                  : 'contents'
+              }
+            >
             {/* Top Action Toolbar: Chỉnh sửa hồ sơ A–R pinned to far right corner */}
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -447,14 +579,42 @@ export function WorldCharacterDetailView({
             {/* Editorial Header Sheet (No Opening Dialogue Pull-Quote) */}
             <article className="rounded-2xl border border-white/30 bg-white/20 p-6 backdrop-blur-md sm:p-8">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-purple-50/95">
-                  <span>{headerLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{character.worldName || matchedWorld?.name || 'Chưa cập nhật'}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">
-                    Hoàn thiện {totalProgress.filled}/{totalProgress.total} mục
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-purple-50/95">
+                    <span>{headerLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{character.worldName || matchedWorld?.name || 'Chưa cập nhật'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">
+                      Hoàn thiện {totalProgress.filled}/{totalProgress.total} mục
+                    </span>
+                  </div>
+
+                  {hasWorldSwitcher && prevPeer && nextPeer && (
+                    <div className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/30 bg-white/15 p-1 backdrop-blur-md">
+                      <button
+                        type="button"
+                        onClick={() => switchToPeer(prevPeer)}
+                        aria-label={`Nhân vật trước: ${prevPeer.name}`}
+                        title={`Trước: ${prevPeer.name}`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-white transition hover:bg-white/25"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <span className="font-mono-tabular px-1.5 text-[11px] font-medium text-white">
+                        {peerIndex + 1}/{worldPeers.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => switchToPeer(nextPeer)}
+                        aria-label={`Nhân vật tiếp theo: ${nextPeer.name}`}
+                        title={`Tiếp theo: ${nextPeer.name}`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-white transition hover:bg-white/25"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -471,7 +631,7 @@ export function WorldCharacterDetailView({
                   )}
                 </div>
 
-                <p className="max-w-2xl text-sm leading-relaxed text-white">
+                <p className={`${isKoroCrystal ? 'max-w-none' : 'max-w-2xl'} text-sm leading-relaxed text-white`}>
                   {character.shortDesc || 'Chưa cập nhật giới thiệu ngắn.'}
                 </p>
 
@@ -628,7 +788,9 @@ export function WorldCharacterDetailView({
                 <section
                   key={sec.id}
                   id={sec.id}
-                  className="scroll-mt-24 overflow-hidden rounded-2xl border border-white/30 bg-white/20 backdrop-blur-md"
+                  className={`${
+                    isKoroCrystal ? 'scroll-mt-6' : 'scroll-mt-24'
+                  } overflow-hidden rounded-2xl border border-white/30 bg-white/20 backdrop-blur-md`}
                 >
                   <button
                     type="button"
@@ -761,7 +923,9 @@ export function WorldCharacterDetailView({
             {/* DEDICATED 12-SLOT VISUAL REFERENCE GALLERY */}
             <section
               id="reference-gallery"
-              className="scroll-mt-24 rounded-2xl border border-white/30 bg-white/20 p-6 backdrop-blur-md"
+              className={`${
+                isKoroCrystal ? 'scroll-mt-6' : 'scroll-mt-24'
+              } rounded-2xl border border-white/30 bg-white/20 p-6 backdrop-blur-md`}
             >
               <div className="mb-5 border-b border-white/14 pb-3">
                 <h3 className="font-display text-2xl font-semibold text-white">
@@ -819,6 +983,7 @@ export function WorldCharacterDetailView({
                 </div>
               </section>
             )}
+            </div>
           </div>
         </div>
       </div>

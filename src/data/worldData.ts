@@ -25,11 +25,21 @@ export const ROLEPLAY_COSMIC_BACKDROP_SRC = '/assets/aistudio/free_background_a3
 export const MAGIC_GATE_FRAME_SRC = '/assets/aistudio/02_MAIN_GATE_FRAME.png_24d8ad00.png';
 export const PURPLE_SKY_GATE_SRC = '/assets/aistudio/C_ng_tr_i_t_m_huy_n__o_r_ng_m__611027ad.png';
 export const KORO_SENSEI_PORTRAIT_SRC =
-  '/assets/aistudio/Koro-sensei_ph_p_s__h_c_thu_t_huy_n_b__97754a5e.png';
+  '/assets/aistudio/Koro-sensei_trong_l__ph_c_h_c_thu_t_177b408d.png';
 export const CRYSTAL_PEDESTAL_TOP_SRC =
-  '/assets/aistudio/crystal_pedestal_top.png';
+  '/assets/aistudio/celestial_glass_halo.png';
 export const CRYSTAL_PEDESTAL_BOTTOM_SRC =
-  '/assets/aistudio/crystal_pedestal_bottom.png';
+  '/assets/aistudio/celestial_glass_pedestal.png';
+export const KORO_PEDESTAL_TOP_SRC =
+  '/assets/aistudio/koro_crystal_top.png';
+export const KORO_PEDESTAL_BOTTOM_SRC =
+  '/assets/aistudio/koro_crystal_bottom.png';
+export const NAGISA_PORTRAIT_SRC =
+  '/assets/aistudio/nagisa_shiota_transparent.png';
+export const KARMA_PORTRAIT_SRC =
+  '/assets/aistudio/karma_akabane_transparent.png';
+export const ISOGAI_PORTRAIT_SRC =
+  '/assets/aistudio/yuma_isogai_transparent.png';
 export const SLENDERMAN_PORTRAIT_SRC =
   '/assets/aistudio/B_ng_h_nh_v__di_n_gi_a_x_c_tu__en__1__659163a0.png';
 export const NATSU_PORTRAIT_SRC =
@@ -94,6 +104,30 @@ export const CHARACTER_BACKDROP_MAP: Record<
     alt: 'Sân trường lớp 3-E dưới ngọn núi khổng lồ',
     glowGradient:
       'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(254, 240, 138, 0.48) 0%, rgba(251, 191, 36, 0.32) 55%, rgba(245, 158, 11, 0.16) 78%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'nagisa-shiota': {
+    src: KORO_SCHOOLYARD_BACKDROP_SRC,
+    alt: 'Sân trường lớp 3-E dưới ngọn núi khổng lồ',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(186, 230, 253, 0.50) 0%, rgba(56, 189, 248, 0.30) 55%, rgba(14, 165, 233, 0.14) 78%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'karma-akabane': {
+    src: KORO_SCHOOLYARD_BACKDROP_SRC,
+    alt: 'Sân trường lớp 3-E dưới ngọn núi khổng lồ',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(254, 202, 202, 0.46) 0%, rgba(220, 38, 38, 0.30) 55%, rgba(153, 27, 27, 0.16) 78%, transparent 100%)',
+    cardGlowOpacity: 0.34,
+    detailGlowOpacity: 0.36,
+  },
+  'yuma-isogai': {
+    src: KORO_SCHOOLYARD_BACKDROP_SRC,
+    alt: 'Sân trường lớp 3-E dưới ngọn núi khổng lồ',
+    glowGradient:
+      'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(254, 243, 199, 0.48) 0%, rgba(245, 158, 11, 0.28) 55%, rgba(148, 163, 184, 0.14) 78%, transparent 100%)',
     cardGlowOpacity: 0.34,
     detailGlowOpacity: 0.36,
   },
@@ -212,6 +246,137 @@ export const HAN_BOI_THAP_PORTRAIT_SRC =
 
 export const ROLEPLAY_HOME_INTRO =
   'Chào mừng bước vào Hắc Lãnh Nguyệt — thế giới Gothic Fantasy huyền bí dưới ánh trăng tím vĩnh cửu. Hãy chọn một nhân vật để đọc hồ sơ, lắng nghe lời mở đầu của họ và tự do viết nên lời thoại cùng hành động của riêng bạn.';
+
+export const WORLD_COMPANIONS: RoleplayCharacter[] = [
+  {
+    id: 'nagisa-shiota',
+    name: 'Nagisa Shiota',
+    title: 'Học Sinh Lớp 3-E · Sát Thủ Ẩn Mình',
+    shortDesc:
+      'Cậu học sinh tóc xanh dịu dàng, ít nói nhưng sở hữu trực giác quan sát sắc bén và sát khí tĩnh lặng đáng kinh ngạc.',
+    worldId: 'world-koro-kunugigaoka',
+    worldName: 'Trường Kunugigaoka, Lớp 3-E',
+    worldDescription:
+      'Sân trường cũ nằm yên trên ngọn núi xanh phía sau trường Kunugigaoka, nơi lớp 3-E học tập và rèn luyện dưới sự dẫn dắt của Koro-sensei.',
+    faction: 'Lớp 3-E Kunugigaoka',
+    genres: ['Action', 'Mystery', 'School Life'],
+    age: '15',
+    gender: 'Nam',
+    race: 'Con Người',
+    appearance:
+      'Mái tóc xanh nhạt buộc hai chùm nhỏ, đôi mắt xanh trong lạnh tĩnh; mặc sơ mi trắng khoác gile đen, cà vạt tối màu và quần âu xám, tay cầm khẩu súng luyện tập chống Koro-sensei.',
+    personality:
+      'Hiền lành, điềm tĩnh, hay quan sát và ghi chép điểm yếu của người đối diện. Khi bước vào trạng thái tập trung, cậu trở nên cực kỳ quyết đoán và bình lặng.',
+    biography:
+      'Là học sinh lớp 3-E dưới sự dẫn dắt của Koro-sensei tại khu trường cũ trên núi Kunugigaoka. Dù ngoại hình nhỏ nhắn hiền hòa, Nagisa nhanh chóng bộc lộ tài năng thiên bẩm trong việc ẩn mình và nắm bắt khoảnh khắc sơ hở.',
+    abilitiesAndSkills:
+      'Quan sát và phân tích thói quen đối phương, che giấu sát khí, giữ nhịp thở ổn định và phản xạ chính xác ở cự ly gần.',
+    relationships:
+      'Học trò thân thiết của Koro-sensei; bạn đồng hành ăn ý của Karma Akabane và lớp trưởng Yuma Isogai trong lớp 3-E.',
+    storyRole:
+      'Nhân vật học sinh cùng thế giới Kunugigaoka với Koro-sensei, chuyển đổi trực tiếp bằng mũi tên ngay trong trang hồ sơ.',
+    imageUrl: NAGISA_PORTRAIT_SRC,
+    auraColor: 'blue-white',
+    firstMessage: {
+      locationContext:
+        'Trên bậc thềm gỗ trước lớp học 3-E, gió núi thổi nhẹ qua hàng cây xanh sau sân trường Kunugigaoka.',
+      situation:
+        'Giờ nghỉ giữa buổi tập luyện, Nagisa khẽ hạ khẩu súng chống Koro-sensei xuống bên hông và ngước nhìn bạn.',
+      openingAction:
+        'Cậu cất cuốn sổ ghi chép nhỏ vào túi áo gile, nghiêng đầu mỉm cười nhẹ nhưng ánh mắt vẫn giữ nét quan sát tinh tế.',
+      openingDialogue:
+        '“Chào cậu… cậu cũng vừa tới lớp 3-E à? Nếu muốn làm quen với cách luyện tập của thầy Koro, mình có thể chia sẻ vài ghi chép.”',
+      interactionPrompt:
+        'Hỏi Nagisa về ghi chép của cậu về Koro-sensei hoặc cùng lên kế hoạch luyện tập ở sân trường.',
+    },
+  },
+  {
+    id: 'karma-akabane',
+    name: 'Karma Akabane',
+    title: 'Học Sinh Lớp 3-E · Thiên Tài Ngỗ Nghịch',
+    shortDesc:
+      'Chàng trai tóc đỏ với nụ cười nửa miệng đầy khiêu khích, thông minh xuất chúng và luôn thích những nước đi táo bạo.',
+    worldId: 'world-koro-kunugigaoka',
+    worldName: 'Trường Kunugigaoka, Lớp 3-E',
+    worldDescription:
+      'Sân trường cũ nằm yên trên ngọn núi xanh phía sau trường Kunugigaoka, nơi lớp 3-E học tập và rèn luyện dưới sự dẫn dắt của Koro-sensei.',
+    faction: 'Lớp 3-E Kunugigaoka',
+    genres: ['Action', 'Mystery', 'School Life'],
+    age: '15',
+    gender: 'Nam',
+    race: 'Con Người',
+    appearance:
+      'Mái tóc đỏ rực rối nhẹ, đôi mắt hổ phách sắc sảo cùng nụ cười ngạo nghễ; khoác blazer đen ngoài áo sơ mi trắng mở cúc cổ, tay đút túi quần âu xám đầy tự tin.',
+    personality:
+      'Ranh mãnh, tự tin, giỏi đọc tâm lý và thích trêu chọc người khác. Đằng sau vẻ bất cần là tư duy chiến thuật sắc bén và sự tôn trọng dành cho những đối thủ xứng tầm.',
+    biography:
+      'Chuyển xuống lớp 3-E tại ngôi trường trên núi Kunugigaoka, Karma là một trong những học sinh đầu tiên dám trực diện thử thách tốc độ của Koro-sensei bằng những cái bẫy bất ngờ.',
+    abilitiesAndSkills:
+      'Tư duy chiến thuật nhanh nhạy, cài bẫy sáng tạo, chiến đấu ứng biến linh hoạt và giữ bình tĩnh dưới áp lực cao.',
+    relationships:
+      'Học trò đặc biệt khiến Koro-sensei luôn phải dè chừng; bạn thân kiêm đối trọng thú vị với Nagisa Shiota và cùng lớp với Yuma Isogai.',
+    storyRole:
+      'Nhân vật học sinh cùng thế giới Kunugigaoka với Koro-sensei, chuyển đổi trực tiếp bằng mũi tên ngay trong trang hồ sơ.',
+    imageUrl: KARMA_PORTRAIT_SRC,
+    auraColor: 'red',
+    firstMessage: {
+      locationContext:
+        'Dưới bóng râm hành lang ngoài trời nhìn thẳng ra sân trường 3-E rợp nắng.',
+      situation:
+        'Karma vừa đứng dựa lan can xoay nhẹ một ý tưởng mới trong đầu thì thấy bạn đi ngang qua.',
+      openingAction:
+        'Cậu hơi nhếch môi, giơ một bàn tay lên như đang mời bạn tham gia một trò cá cược thú vị.',
+      openingDialogue:
+        '“Ồ, gương mặt mới đấy à? Trông cậu có vẻ thú vị hơn đám học sinh trên tòa nhà chính nhiều… Nào, có muốn thử một màn đấu trí với mình không?”',
+      interactionPrompt:
+        'Nhận lời thách đấu chiến thuật từ Karma hoặc hỏi cậu về kế hoạch tiếp theo đối với thầy Koro.',
+    },
+  },
+  {
+    id: 'yuma-isogai',
+    name: 'Yuma Isogai',
+    title: 'Lớp Trưởng Lớp 3-E · Người Dẫn Dắt Đáng Tin Cậy',
+    shortDesc:
+      'Lớp trưởng gương mẫu với ánh mắt vàng kiên định, bình tĩnh giương súng ngắm và luôn đứng ra gánh vác cho cả lớp 3-E.',
+    worldId: 'world-koro-kunugigaoka',
+    worldName: 'Trường Kunugigaoka, Lớp 3-E',
+    worldDescription:
+      'Sân trường cũ nằm yên trên ngọn núi xanh phía sau trường Kunugigaoka, nơi lớp 3-E học tập và rèn luyện dưới sự dẫn dắt của Koro-sensei.',
+    faction: 'Lớp 3-E Kunugigaoka',
+    genres: ['Action', 'School Life', 'Drama'],
+    age: '15',
+    gender: 'Nam',
+    race: 'Con Người',
+    appearance:
+      'Mái tóc nâu đen hơi rối, đôi mắt vàng sáng đầy quyết tâm; mặc đồng phục blazer xám viền đen cùng gile và cà vạt chỉnh tề, hai tay giữ chắc khẩu súng luyện tập hướng thẳng về phía trước.',
+    personality:
+      'Chín chắn, trách nhiệm, tử tế và luôn quan tâm tới mọi thành viên trong lớp. Không dễ nản lòng trước nghịch cảnh và biết giữ tinh thần bình tĩnh khi dẫn dắt đồng đội.',
+    biography:
+      'Là lớp trưởng nam của lớp 3-E tại ngôi trường cũ trên núi Kunugigaoka. Isogai luôn là chỗ dựa vững vàng cả trong học tập lẫn khi lớp phải phối hợp cùng nhau thực hiện những thử thách khó.',
+    abilitiesAndSkills:
+      'Chỉ huy và phối hợp đồng đội, giữ thăng bằng và ngắm bắn ổn định, xử lý tình huống bình tĩnh và nhanh nhạy.',
+    relationships:
+      'Lớp trưởng đáng tin cậy của Koro-sensei, đồng hành gắn bó cùng Nagisa Shiota, Karma Akabane và tập thể lớp 3-E.',
+    storyRole:
+      'Nhân vật học sinh cùng thế giới Kunugigaoka với Koro-sensei, chuyển đổi trực tiếp bằng mũi tên ngay trong trang hồ sơ.',
+    imageUrl: ISOGAI_PORTRAIT_SRC,
+    auraColor: 'gold',
+    firstMessage: {
+      locationContext:
+        'Giữa bãi đất trống phía trước lớp học 3-E trong buổi luyện tập đội hình dưới ánh nắng núi.',
+      situation:
+        'Isogai đang kiểm tra tư thế ngắm bắn và đội hình cho cả nhóm trước khi bắt đầu bài tập mới.',
+      openingAction:
+        'Cậu giữ vững nòng súng luyện tập hướng về phía mục tiêu, rồi khẽ gật đầu đầy nghiêm túc chào bạn.',
+      openingDialogue:
+        '“Cậu đã sẵn sàng chưa? Ở lớp 3-E, không ai phải làm một mình đâu — cứ giữ đúng vị trí và tin tưởng vào mọi người nhé.”',
+      interactionPrompt:
+        'Trao đổi với Isogai về vai trò trong đội hình lớp 3-E hoặc cùng bắt đầu bài tập ngắm bắn.',
+    },
+  },
+];
+
+export const WORLD_COMPANION_IDS = new Set(WORLD_COMPANIONS.map((c) => c.id));
 
 export const INITIAL_ROLEPLAY_CHARACTERS: RoleplayCharacter[] = [
   {

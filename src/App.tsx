@@ -4,8 +4,6 @@ import { SystemWorld } from './components/SystemWorld';
 import { playClickChime, playGateClose, setSoundMuted } from './utils/sound';
 import type { SystemState, SystemTab } from './types/system';
 
-const SESSION_STORAGE_KEY = 'pmw_session_token';
-
 const PRELOAD_ASSETS = [
   '/assets/aistudio/cua_trai_rieng_ce533270.png',
   '/assets/aistudio/cua_phai_rieng_c36cb35e.png',
@@ -14,7 +12,10 @@ const PRELOAD_ASSETS = [
   '/assets/aistudio/02_MAIN_GATE_FRAME.png_24d8ad00.png',
   '/assets/aistudio/Ph_o___i_huy_n__o_d__i_tr_ng_t_m_4c670280.png',
   '/assets/aistudio/Th_nh_tr__huy_n__o_d__i_tr_ng_t_m_713d662e.png',
-  '/assets/aistudio/Koro-sensei_ph_p_s__h_c_thu_t_huy_n_b__97754a5e.png',
+  '/assets/aistudio/Koro-sensei_trong_l__ph_c_h_c_thu_t_177b408d.png',
+  '/assets/aistudio/nagisa_shiota_transparent.png',
+  '/assets/aistudio/karma_akabane_transparent.png',
+  '/assets/aistudio/yuma_isogai_transparent.png',
 ];
 
 const TAB_PATHS: Record<SystemTab, string> = {
@@ -47,15 +48,9 @@ export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() =>
     parseLocation(window.location.pathname)
   );
-  const [sessionToken, setSessionToken] = useState<string | null>(() => {
-    try {
-      return window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  });
+  // Session token is held strictly in React memory (never persisted in browser storage).
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [systemState, setSystemState] = useState<SystemState | null>(null);
-  const [bootstrappingHome, setBootstrappingHome] = useState<boolean>(false);
   const [muted, setMuted] = useState(false);
 
   // Preload gate & sanctuary artwork for smooth transitions
@@ -67,7 +62,7 @@ export default function App() {
     }
   }, []);
 
-  // Synchronize browser Back/Forward navigation between Opening Page (/) and Home Page (/home/*)
+  // Synchronize browser Back/Forward navigation
   useEffect(() => {
     const handlePopState = () => {
       setRoute(parseLocation(window.location.pathname));
@@ -75,62 +70,6 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
-
-  const persistToken = useCallback((token: string | null) => {
-    setSessionToken(token);
-    try {
-      if (token) {
-        window.sessionStorage.setItem(SESSION_STORAGE_KEY, token);
-      } else {
-        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
-
-  // Silently initialize session if user lands directly on or refreshes /home* without replaying gate
-  useEffect(() => {
-    if (route.page !== 'home' || systemState) return;
-    let cancelled = false;
-
-    const bootstrapHome = async () => {
-      setBootstrappingHome(true);
-      try {
-        if (sessionToken) {
-          const stateRes = await fetch('/api/system/state', {
-            headers: { Authorization: `Bearer ${sessionToken}` },
-          });
-          if (stateRes.ok) {
-            const payload = (await stateRes.json()) as { state?: SystemState };
-            if (!cancelled && payload.state) {
-              setSystemState(payload.state);
-              setBootstrappingHome(false);
-              return;
-            }
-          }
-        }
-
-        const enterRes = await fetch('/api/system/enter', { method: 'POST' });
-        if (enterRes.ok) {
-          const data = (await enterRes.json()) as { token?: string; state?: SystemState };
-          if (!cancelled && data.token && data.state) {
-            persistToken(data.token);
-            setSystemState(data.state);
-          }
-        }
-      } finally {
-        if (!cancelled) {
-          setBootstrappingHome(false);
-        }
-      }
-    };
-
-    void bootstrapHome();
-    return () => {
-      cancelled = true;
-    };
-  }, [route.page, sessionToken, systemState, persistToken]);
 
   const navigateTo = useCallback((nextPath: string, nextRoute: ParsedRoute) => {
     if (window.location.pathname !== nextPath) {
@@ -151,7 +90,7 @@ export default function App() {
   };
 
   const handleEnterSession = (token: string, initialState: SystemState) => {
-    persistToken(token);
+    setSessionToken(token);
     setSystemState(initialState);
   };
 
@@ -169,28 +108,34 @@ export default function App() {
     navigateTo('/', { page: 'opening', tab: 'roleplay' });
   };
 
-  const handleSessionReset = () => {
-    persistToken(null);
+  const handleLockGate = async () => {
+    const currentToken = sessionToken;
+    setSessionToken(null);
     setSystemState(null);
-    if (route.page !== 'home') {
+    playGateClose();
+    navigateTo('/', { page: 'opening', tab: 'roleplay' });
+    if (currentToken) {
+      try {
+        await fetch('/api/system/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${currentToken}` },
+        });
+      } catch {
+        // Ignore network errors during logout
+      }
+    }
+  };
+
+  const handleSessionReset = () => {
+    setSessionToken(null);
+    setSystemState(null);
+    if (route.page !== 'opening') {
       navigateTo('/', { page: 'opening', tab: 'roleplay' });
     }
   };
 
-  if (route.page === 'home') {
-    if (!sessionToken || !systemState || bootstrappingHome) {
-      return (
-        <div className="fixed inset-0 flex items-center justify-center bg-[#06040d] text-purple-200">
-          <div className="text-center">
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-purple-400/30 border-t-purple-200" />
-            <p className="font-display mt-4 text-xl tracking-wide text-purple-100">
-              Đang bước vào Thế Giới Roleplay…
-            </p>
-          </div>
-        </div>
-      );
-    }
-
+  // Strictly require an active unlocked session before showing /home
+  if (route.page === 'home' && sessionToken && systemState) {
     return (
       <SystemWorld
         token={sessionToken}
@@ -201,6 +146,7 @@ export default function App() {
         onToggleMute={handleToggleMute}
         onStateChange={setSystemState}
         onReturnToGate={handleReturnToGate}
+        onLockGate={handleLockGate}
         onSessionExpired={handleSessionReset}
       />
     );

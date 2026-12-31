@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
 import { DoorLeaf3D } from './DoorLeaf3D';
 import { ParticleField } from './ParticleField';
 import {
@@ -20,13 +21,11 @@ interface GateScreenProps {
   onOpenComplete: () => void;
 }
 
-// Direct 4 provided assets (unchanged original artwork):
 const WORLD_BG_SRC = '/assets/aistudio/Ph_o___i_huy_n__o_d__i_tr_ng_t_m_4c670280.png';
 const GATE_FRAME_SRC = '/assets/aistudio/Gemini_Generated_Image_1e912e1dc414ee69_c4d3aa18.png';
 const LEFT_DOOR_SRC = '/assets/aistudio/cua_trai_rieng_ce533270.png';
 const RIGHT_DOOR_SRC = '/assets/aistudio/cua_phai_rieng_c36cb35e.png';
 
-// Exact measured transparent margins along the straight carved inner edges (out of 520px width)
 const LEFT_SEAM_OFFSET_PCT = 8.46;
 const RIGHT_SEAM_OFFSET_PCT = 8.85;
 
@@ -40,6 +39,18 @@ export function GateScreen({
 }: GateScreenProps) {
   const [mode, setMode] = useState<GateMode>('closed');
   const [isHovered, setIsHovered] = useState(false);
+
+  const [checkingAuth, setCheckingAuth] = useState(!hasSession);
+  const [configured, setConfigured] = useState<boolean>(true);
+  const [unlocked, setUnlocked] = useState<boolean>(hasSession);
+
+  const [passcode, setPasscode] = useState('');
+  const [confirmPasscode, setConfirmPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [shakeCard, setShakeCard] = useState(false);
+
   const timersRef = useRef<number[]>([]);
   const autoRunningRef = useRef(false);
 
@@ -54,59 +65,142 @@ export function GateScreen({
     return () => clearTimers();
   }, []);
 
-  const ensureSession = async (): Promise<boolean> => {
-    if (hasSession) return true;
-    try {
-      const res = await fetch('/api/system/enter', { method: 'POST' });
-      if (!res.ok) return false;
-      const data = (await res.json()) as { token?: string; state?: SystemState };
-      if (!data.token || !data.state) return false;
-      onEnterSession(data.token, data.state);
-      return true;
-    } catch {
-      return false;
+  useEffect(() => {
+    if (hasSession) {
+      setUnlocked(true);
+      setCheckingAuth(false);
+      return;
     }
+
+    let cancelled = false;
+    setUnlocked(false);
+    setCheckingAuth(true);
+
+    (async () => {
+      try {
+        const res = await fetch('/api/system/auth-status');
+        if (!res.ok) return;
+        const data = (await res.json()) as { configured?: boolean };
+        if (!cancelled) {
+          setConfigured(Boolean(data.configured));
+        }
+      } catch {
+        // Keep locked on error
+      } finally {
+        if (!cancelled) {
+          setCheckingAuth(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasSession]);
+
+  const triggerShake = () => {
+    setShakeCard(true);
+    window.setTimeout(() => setShakeCard(false), 500);
   };
 
-  const handleOpenSequence = async () => {
+  const runOpenAnimation = () => {
     if (autoRunningRef.current) return;
     autoRunningRef.current = true;
     clearTimers();
 
-    const sessionPromise = ensureSession();
-
-    // 1. Pháp trận phát sáng
     setMode('awakening');
     playGateSealGlow();
 
-    // 2. Hai cánh cửa rung nhẹ
     const t1 = window.setTimeout(() => {
       setMode('trembling');
     }, 520);
 
-    // 3–4. Cửa từ từ đẩy vào trong quanh bản lề cột trụ, ánh sáng tím tràn ra (3.0s)
     const t2 = window.setTimeout(() => {
       setMode('opening');
       playGateOpen();
     }, 960);
 
-    // 5. Cửa mở hoàn toàn, giữ ngắn để lộ trọn vẹn pháo đài dưới trăng tím
     const t3 = window.setTimeout(() => {
       setMode('revealed');
     }, 960 + DOOR_SWING_MS);
 
-    // 6. Tự động chuyển mượt vào giao diện trang chính
-    const t4 = window.setTimeout(async () => {
-      const ok = await sessionPromise;
-      if (ok) {
-        onOpenComplete();
-      } else {
-        autoRunningRef.current = false;
-        setMode('closed');
-      }
+    const t4 = window.setTimeout(() => {
+      onOpenComplete();
     }, 960 + DOOR_SWING_MS + 900);
 
     timersRef.current.push(t1, t2, t3, t4);
+  };
+
+  const handlePasscodeSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setErrorMsg('');
+
+    if (!configured) {
+      if (passcode.length < 4) {
+        setErrorMsg('Mật khẩu cần ít nhất 4 ký tự.');
+        triggerShake();
+        return;
+      }
+      if (passcode !== confirmPasscode) {
+        setErrorMsg('Hai lần nhập mật khẩu chưa khớp.');
+        triggerShake();
+        return;
+      }
+    } else if (!passcode) {
+      setErrorMsg('Vui lòng nhập mật khẩu mở cổng.');
+      triggerShake();
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const endpoint = configured ? '/api/system/enter' : '/api/system/setup-passcode';
+      const body = configured ? { passcode } : { passcode, confirm: confirmPasscode };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        token?: string;
+        state?: SystemState;
+        error?: string;
+        needsSetup?: boolean;
+      };
+
+      if (!res.ok) {
+        if (data.needsSetup) {
+          setConfigured(false);
+        }
+        setErrorMsg(data.error || 'Không thể xác thực mật khẩu.');
+        triggerShake();
+        return;
+      }
+
+      if (data.token && data.state) {
+        setPasscode('');
+        setConfirmPasscode('');
+        setConfigured(true);
+        setUnlocked(true);
+        onEnterSession(data.token, data.state);
+        runOpenAnimation();
+      } else {
+        setErrorMsg('Phản hồi máy chủ chưa hợp lệ.');
+        triggerShake();
+      }
+    } catch {
+      setErrorMsg('Không thể kết nối máy chủ. Vui lòng thử lại.');
+      triggerShake();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGateClick = () => {
+    if (!unlocked) return;
+    runOpenAnimation();
   };
 
   const angleDeg = mode === 'opening' || mode === 'revealed' ? OPEN_ANGLE_DEG : 0;
@@ -127,23 +221,27 @@ export function GateScreen({
 
   return (
     <div
-      onClick={() => void handleOpenSequence()}
+      onClick={handleGateClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      role="button"
-      tabIndex={0}
+      role={unlocked ? 'button' : undefined}
+      tabIndex={unlocked ? 0 : undefined}
       aria-label="Cổng Thần Giới"
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          void handleOpenSequence();
-        }
-      }}
+      onKeyDown={
+        unlocked
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleGateClick();
+              }
+            }
+          : undefined
+      }
       className={`fixed inset-0 h-screen w-screen overflow-hidden bg-[#040209] focus-visible:outline-none ${
-        mode === 'closed' ? 'cursor-pointer' : 'cursor-default'
+        unlocked && mode === 'closed' ? 'cursor-pointer' : 'cursor-default'
       }`}
     >
-      {/* Full-bleed 16:9 architectural stage filling 100vw x 100vh edge-to-edge with zero black bars */}
+      {/* Full-bleed 16:9 architectural stage */}
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-[#040209]"
         style={
@@ -155,7 +253,6 @@ export function GateScreen({
           } as React.CSSProperties
         }
       >
-        {/* LAYER 1: Pháo đài huyền ảo dưới trăng tím (World behind the gate) */}
         <img
           src={WORLD_BG_SRC}
           alt="Pháo đài huyền ảo dưới trăng tím"
@@ -164,7 +261,6 @@ export function GateScreen({
           className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-top"
         />
 
-        {/* Dynamic black obsidian shadow-light flood pouring out as doors push open */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-1/2 z-[10] -translate-x-1/2 transition-all duration-[2000ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -188,13 +284,10 @@ export function GateScreen({
             background:
               'linear-gradient(90deg, transparent 0%, rgba(16,16,24,0.68) 28%, rgba(0,0,0,0.96) 50%, rgba(16,16,24,0.68) 72%, transparent 100%)',
             filter:
-              mode === 'awakening' || mode === 'trembling'
-                ? 'blur(6px)'
-                : 'blur(24px)',
+              mode === 'awakening' || mode === 'trembling' ? 'blur(6px)' : 'blur(24px)',
           }}
         />
 
-        {/* LAYER 2: Khung kiến trúc cổng gốc (strictly BEHIND the two doors) */}
         <img
           src={GATE_FRAME_SRC}
           alt="Khung kiến trúc cổng với hai cột trụ và sàn pháp trận"
@@ -208,10 +301,7 @@ export function GateScreen({
           }}
         />
 
-        {/* LAYER 3: TWO 3D HINGED DOORS isolated in their own stacking context STRICTLY ON TOP OF the gate */}
-        <div
-          className="pointer-events-none absolute inset-0 z-30 isolate"
-        >
+        <div className="pointer-events-none absolute inset-0 z-30 isolate">
           <div
             className="flex"
             style={{
@@ -229,9 +319,7 @@ export function GateScreen({
               className={`flex h-full w-full ${
                 mode === 'trembling' ? 'animate-door-tremble' : ''
               }`}
-              style={{
-                transformStyle: 'preserve-3d',
-              }}
+              style={{ transformStyle: 'preserve-3d' }}
             >
               <DoorLeaf3D
                 side="left"
@@ -240,7 +328,7 @@ export function GateScreen({
                 angleDeg={angleDeg}
                 transitionMs={DOOR_SWING_MS}
                 isAnimating={isAutoAnimating}
-                glow={isGlowing || (isHovered && mode === 'closed')}
+                glow={isGlowing || (unlocked && isHovered && mode === 'closed')}
               />
               <DoorLeaf3D
                 side="right"
@@ -249,25 +337,27 @@ export function GateScreen({
                 angleDeg={angleDeg}
                 transitionMs={DOOR_SWING_MS}
                 isAnimating={isAutoAnimating}
-                glow={isGlowing || (isHovered && mode === 'closed')}
+                glow={isGlowing || (unlocked && isHovered && mode === 'closed')}
               />
             </div>
           </div>
         </div>
 
-        {/* Subtle black shadow reflection pulsing on the floor circle */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-[1.5%] left-1/2 z-[33] h-[15%] w-[62%] -translate-x-1/2 rounded-full transition-opacity duration-700"
           style={{
-            opacity: isGlowing ? 0.85 : isHovered && mode === 'closed' ? 0.55 : 0.35,
+            opacity: isGlowing
+              ? 0.85
+              : unlocked && isHovered && mode === 'closed'
+                ? 0.55
+                : 0.35,
             background:
               'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.94) 0%, rgba(18,18,26,0.65) 45%, transparent 72%)',
             filter: 'blur(12px)',
           }}
         />
 
-        {/* Crisp black center seam seal glow strictly while doors are closed */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 z-[34] w-[3px] -translate-x-1/2 transition-opacity duration-500"
@@ -278,7 +368,7 @@ export function GateScreen({
               ? 0
               : mode === 'awakening' || mode === 'trembling'
                 ? 1
-                : isHovered
+                : unlocked && isHovered
                   ? 0.94
                   : 0.78,
             background:
@@ -286,13 +376,12 @@ export function GateScreen({
             boxShadow:
               mode === 'awakening' || mode === 'trembling'
                 ? '0 0 26px 6px rgba(0,0,0,0.98), 0 0 12px 2px rgba(48,48,62,0.58)'
-                : isHovered
+                : unlocked && isHovered
                   ? '0 0 20px 4px rgba(0,0,0,0.95), 0 0 8px 1px rgba(40,40,54,0.48)'
                   : '0 0 14px 3px rgba(0,0,0,0.9)',
           }}
         />
 
-        {/* Ambient floating black dark-qi particles */}
         <ParticleField
           intensity={particleMode}
           positioned="absolute"
@@ -300,7 +389,6 @@ export function GateScreen({
           className="z-[35]"
         />
 
-        {/* Subtle final black obsidian veil right before entering the main fortress screen */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-50 transition-opacity duration-[700ms]"
@@ -311,6 +399,111 @@ export function GateScreen({
           }}
         />
       </div>
+
+      {/* Passcode Lock / First-Run Setup Overlay */}
+      {!unlocked && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[4px]"
+        >
+          <form
+            onSubmit={handlePasscodeSubmit}
+            className={`animate-panel-rise w-full max-w-sm space-y-5 rounded-2xl border border-white/30 bg-white/15 p-7 text-white shadow-[0_24px_64px_rgba(0,0,0,0.55)] backdrop-blur-xl [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] ${
+              shakeCard ? 'animate-gate-shake' : ''
+            }`}
+          >
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/35 bg-white/15 shadow-[0_0_24px_rgba(255,255,255,0.22)]">
+                {configured ? (
+                  <Lock className="h-5 w-5 text-white" />
+                ) : (
+                  <KeyRound className="h-5 w-5 text-white" />
+                )}
+              </div>
+              <h1 className="font-display mt-3 text-3xl font-semibold tracking-wide text-white">
+                {checkingAuth
+                  ? 'Đang kiểm tra…'
+                  : configured
+                    ? 'Khóa Cổng Thần Giới'
+                    : 'Thiết Lập Mật Khẩu'}
+              </h1>
+              <p className="mt-1 text-xs leading-relaxed text-white/90">
+                {checkingAuth
+                  ? 'Vui lòng chờ giây lát.'
+                  : configured
+                    ? 'Nhập mật khẩu để mở cánh cổng và vào trang.'
+                    : 'Lần đầu mở trang: hãy tạo mật khẩu khóa cổng (tối thiểu 4 ký tự).'}
+              </p>
+            </div>
+
+            {!checkingAuth && (
+              <div className="space-y-3">
+                <div className="relative">
+                  <input
+                    type={showPasscode ? 'text' : 'password'}
+                    autoFocus
+                    autoComplete={configured ? 'current-password' : 'new-password'}
+                    value={passcode}
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    placeholder={configured ? 'Nhập mật khẩu…' : 'Tạo mật khẩu mới…'}
+                    className="w-full rounded-xl border border-white/35 bg-black/25 px-4 py-3 pr-11 text-sm text-white placeholder:text-white/65 focus:border-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode((v) => !v)}
+                    aria-label={showPasscode ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-white/80 hover:text-white"
+                  >
+                    {showPasscode ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+
+                {!configured && (
+                  <input
+                    type={showPasscode ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPasscode}
+                    onChange={(e) => {
+                      setConfirmPasscode(e.target.value);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    placeholder="Nhập lại mật khẩu…"
+                    className="w-full rounded-xl border border-white/35 bg-black/25 px-4 py-3 text-sm text-white placeholder:text-white/65 focus:border-white focus:outline-none"
+                  />
+                )}
+
+                {errorMsg && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-rose-300/45 bg-rose-950/55 px-3 py-2 text-center text-xs text-rose-100"
+                  >
+                    {errorMsg}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-xl border border-white/40 bg-white/25 py-3 text-xs font-semibold tracking-wider text-white transition-colors hover:bg-white/35 disabled:opacity-60"
+                >
+                  {submitting
+                    ? 'Đang xác thực…'
+                    : configured
+                      ? 'MỞ CỔNG'
+                      : 'LƯU MẬT KHẨU & MỞ CỔNG'}
+                </button>
+              </div>
+            )}
+          </form>
+        </div>
+      )}
     </div>
   );
 }
